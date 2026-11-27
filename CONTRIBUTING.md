@@ -1,0 +1,40 @@
+# Contributing to Relaynest
+
+Thanks for helping! Please read [AGENTS.md](AGENTS.md) first — its rules apply to humans and AI
+agents alike (English everywhere, small commits, no attribution trailers, i18n through the standard
+libraries, architecture guard-rails).
+
+## Setup
+
+```bash
+corepack enable
+pnpm install
+docker compose up -d postgres redis mailpit     # localhost-only ports from the override file
+pnpm turbo run build --filter=./packages/*
+cp apps/api/.env.example apps/api/.env          # fill RELAYNEST_MASTER_KEY, APP_KEY, INTERNAL_API_TOKEN (pnpm secrets)
+pnpm --filter @relaynest/api migrate
+pnpm dev
+```
+
+Web: <http://localhost:3000>, API: <http://localhost:3333>, Mailpit: <http://localhost:8025>.
+Run the worker with `pnpm --filter @relaynest/api worker`.
+
+## Tests
+
+| Command | Scope |
+| --- | --- |
+| `pnpm test` | Unit tests (core, providers, SMTP gateway, MCP) |
+| `cd apps/api && cp .env.test.example .env.test && node ace test` | API integration & security tests (PostgreSQL + Redis) |
+| `pnpm test:e2e` | Workflow e2e against a running stack (`E2E_*` variables, see `e2e/full-flow.e2e.ts`) |
+| `pnpm test:ui` | Playwright UI tests against a running stack |
+
+Before opening a pull request: `pnpm lint && pnpm typecheck && pnpm test`.
+
+## Conventions
+
+* Conventional Commits in English (`feat:`, `fix:`, `docs:`…). No `Co-Authored-By` or generated-by
+  trailers.
+* New UI strings go to `apps/web/messages/en.json`; new API error codes to
+  `apps/api/resources/lang/en/errors.json`.
+* Database changes: new migration files only.
+* Providers: see [docs/providers.md](docs/providers.md#adding-a-provider). Capabilities must be honest.
