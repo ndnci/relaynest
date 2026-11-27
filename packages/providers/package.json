@@ -1,0 +1,51 @@
+{
+  "name": "@relaynest/providers",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "dev": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint src",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@relaynest/shared": "workspace:*",
+    "@relaynest/provider-contracts": "workspace:*",
+    "@relaynest/core": "workspace:*",
+    "zod": "^4.3.0",
+    "@aws-sdk/client-sesv2": "^3.1000.0",
+    "@aws-sdk/client-ses": "^3.1000.0",
+    "@aws-sdk/client-s3": "^3.1000.0",
+    "@aws-sdk/client-sqs": "^3.1000.0",
+    "@aws-sdk/client-sns": "^3.1000.0",
+    "@aws-sdk/client-iam": "^3.1000.0",
+    "@aws-sdk/client-sts": "^3.1000.0",
+    "@aws-sdk/client-route-53": "^3.1000.0",
+    "@aws-sdk/credential-providers": "^3.1000.0",
+    "nodemailer": "^10.6.0",
+    "imapflow": "^2.12.0",
+    "@aws-sdk/types": "^3.973.0"
+  },
+  "devDependencies": {
+    "@relaynest/config": "workspace:*",
+    "@types/node": "^24.0.0",
+    "eslint": "^10.15.0",
+    "typescript": "~5.9.3",
+    "vitest": "^5.1.0",
+    "@types/nodemailer": "^8.0.0"
+  }
+}
