@@ -1,0 +1,24 @@
+{
+  "shared": {
+    "messages": {
+      "required": "The {field} field is required.",
+      "email": "The {field} field must be a valid email address.",
+      "minLength": "The {field} field must have at least {min} characters.",
+      "maxLength": "The {field} field must not exceed {max} characters.",
+      "uuid": "The {field} field must be a valid identifier.",
+      "enum": "The selected {field} is invalid.",
+      "regex": "The {field} field format is invalid.",
+      "url": "The {field} field must be a valid URL.",
+      "number": "The {field} field must be a number.",
+      "boolean": "The {field} field must be true or false.",
+      "array": "The {field} field must be a list.",
+      "array.minLength": "The {field} field must contain at least {min} items.",
+      "array.maxLength": "The {field} field must not contain more than {max} items.",
+      "min": "The {field} field must be at least {min}.",
+      "max": "The {field} field must not be greater than {max}.",
+      "literal": "The {field} field must be {expectedValue}.",
+      "object": "The {field} field must be an object.",
+      "record": "The {field} field must be an object."
+    }
+  }
+}

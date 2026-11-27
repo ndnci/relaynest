@@ -7,3 +7,5 @@ onlyBuiltDependencies:
   - esbuild
   - sharp
   - "@swc/core"
+  - msgpackr-extract
+  - better-sqlite3
