@@ -18,7 +18,7 @@ export default class MessageAttachment extends AppBaseModel {
   @column({ consume: (v) => Number(v) })
   declare sizeBytes: number
 
-  @column()
+  @column({ columnName: 'sha256' })
   declare sha256: string
 
   @column()

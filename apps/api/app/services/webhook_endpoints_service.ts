@@ -17,7 +17,7 @@ export async function ensureEndpoint(connection: ProviderConnection, purpose: 'i
   const existing = await WebhookEndpoint.query().where({ providerConnectionId: connection.id, purpose }).first()
   if (existing) return existing
   const endpoint = new WebhookEndpoint()
-  endpoint.fill({ workspaceId: connection.workspaceId, providerConnectionId: connection.id, purpose, domainId, enabled: true, secretSource: 'relaynest', failureCount: 0 })
+  endpoint.merge({ workspaceId: connection.workspaceId, providerConnectionId: connection.id, purpose, domainId, enabled: true, secretSource: 'relaynest', failureCount: 0 })
   endpoint.id = crypto.randomUUID()
   endpoint.secret = encryptor.encrypt(randomHex(32), endpointSecretContext(endpoint.id))
   await endpoint.save()

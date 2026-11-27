@@ -23,7 +23,7 @@ export default class StorageObject extends AppBaseModel {
   @column({ consume: (v) => Number(v) })
   declare sizeBytes: number
 
-  @column()
+  @column({ columnName: 'sha256' })
   declare sha256: string
 
   @column()

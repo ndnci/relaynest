@@ -292,6 +292,27 @@ importers:
         specifier: ^5.1.0
         version: 5.1.2(@types/node@24.19.4)(vite@8.4.0(@types/node@24.19.4)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.34))(yaml@2.9.1))
 
+  e2e:
+    devDependencies:
+      '@modelcontextprotocol/sdk':
+        specifier: ^1.32.0
+        version: 1.32.2(zod@4.6.7)
+      '@types/node':
+        specifier: ^24.0.0
+        version: 24.19.4
+      '@types/nodemailer':
+        specifier: ^8.0.0
+        version: 8.0.2
+      nodemailer:
+        specifier: ^10.6.0
+        version: 10.6.1
+      typescript:
+        specifier: ~5.9.3
+        version: 5.9.3
+      vitest:
+        specifier: ^5.1.0
+        version: 5.1.2(@types/node@24.19.4)(vite@8.4.0(@types/node@24.19.4)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.34))(yaml@2.9.1))
+
   packages/config:
     dependencies:
       '@eslint/js':

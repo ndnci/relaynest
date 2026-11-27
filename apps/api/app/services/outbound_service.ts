@@ -152,7 +152,7 @@ export class OutboundService {
       const msg = new Message()
       msg.useTransaction(trx)
       msg.id = messageId
-      msg.fill({
+      msg.merge({
         workspaceId: input.workspaceId,
         direction: 'outbound',
         status: input.scheduledAt ? 'scheduled' : 'queued',

@@ -1,0 +1,19 @@
+{
+  "name": "@relaynest/e2e",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "test": "vitest run --passWithNoTests",
+    "e2e": "vitest run"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.0",
+    "@types/node": "^24.0.0",
+    "@types/nodemailer": "^8.0.0",
+    "nodemailer": "^10.6.0",
+    "typescript": "~5.9.3",
+    "vitest": "^5.1.0"
+  }
+}

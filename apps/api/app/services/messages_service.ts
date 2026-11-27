@@ -88,6 +88,7 @@ export class MessagesService {
   }
 
   async findAuthorized(principal: Principal, id: string, mode: 'read' | 'write' = 'read') {
+    if (!/^[0-9a-f-]{36}$/i.test(id ?? '')) throw ApiError.notFound('message')
     const message = await Message.query().where('id', id).where('workspace_id', principal.workspaceId).whereNull('deleted_at').first()
     if (!message) throw ApiError.notFound('message')
     const evaluator = new PermissionEvaluator(principal)
@@ -128,6 +129,7 @@ export class MessagesService {
   }
 
   async thread(principal: Principal, threadId: string) {
+    if (!/^[0-9a-f-]{36}$/i.test(threadId ?? '')) throw ApiError.notFound('thread')
     const query = Message.query().where('thread_id', threadId).preload('recipients', (q) => q.where('kind', 'to'))
     scopeToPrincipal(query, principal)
     const messages = await query.orderByRaw('coalesce(received_at, sent_at, created_at) asc')
@@ -160,6 +162,7 @@ export class MessagesService {
 
   async attachment(principal: Principal, attachmentId: string) {
     new PermissionEvaluator(principal).require('attachments:read')
+    if (!/^[0-9a-f-]{36}$/i.test(attachmentId ?? '')) throw ApiError.notFound('attachment')
     const attachment = await MessageAttachment.query().where({ id: attachmentId, workspaceId: principal.workspaceId }).whereNull('deleted_at').first()
     if (!attachment || !attachment.storageObjectId) throw ApiError.notFound('attachment')
     await this.findAuthorized(principal, attachment.messageId)

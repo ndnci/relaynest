@@ -91,7 +91,7 @@ export class ProvidersService {
       const connection = new ProviderConnection()
       connection.useTransaction(trx)
       connection.id = crypto.randomUUID()
-      connection.fill({ workspaceId, kind: input.kind, providerKey: input.providerKey, name: input.name, config: plain, status: 'unknown', capabilities: {}, resources: {}, isDefault: Boolean(input.isDefault) })
+      connection.merge({ workspaceId, kind: input.kind, providerKey: input.providerKey, name: input.name, config: plain, status: 'unknown', capabilities: {}, resources: {}, isDefault: Boolean(input.isDefault) })
       connection.secrets = Object.keys(secrets).length ? encryptor.encryptJson(secrets, secretContext(connection)) : null
       await connection.save()
       return connection

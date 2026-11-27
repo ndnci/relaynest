@@ -55,7 +55,11 @@ export default class HttpExceptionHandler extends ExceptionHandler {
     return super.handle(error, ctx)
   }
 
+  /** Expected client errors are not reported as server errors. */
   async report(error: unknown, ctx: HttpContext) {
+    if (error instanceof ApiError && error.status < 500) return
+    if (error instanceof AuthorizationError || error instanceof WebhookVerificationError || error instanceof SsrfBlockedError) return
+    if (error instanceof ProviderError && error.code !== 'unknown' && error.code !== 'network') return
     return super.report(error, ctx)
   }
 }
