@@ -95,7 +95,10 @@ export default class RelaynestWorker extends BaseCommand {
     await maintenance.upsertJobScheduler('imap-sync', { every: 5 * 60_000 }, { name: 'imap-sync', data: {} })
 
     const startedAt = new Date().toISOString()
-    const beat = () => redis.set('relaynest:worker:heartbeat', JSON.stringify({ pid: process.pid, startedAt, at: new Date().toISOString(), queues: Object.keys(QUEUES) }), 'EX', 60).catch(() => undefined)
+    const beat = () => {
+      void import('node:fs/promises').then((fs) => fs.writeFile('/tmp/relaynest-worker-heartbeat', new Date().toISOString())).catch(() => undefined)
+      return redis.set('relaynest:worker:heartbeat', JSON.stringify({ pid: process.pid, startedAt, at: new Date().toISOString(), queues: Object.keys(QUEUES) }), 'EX', 60).catch(() => undefined)
+    }
     await beat()
     this.#timers.push(setInterval(beat, 15_000))
 

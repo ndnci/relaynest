@@ -1,0 +1,26 @@
+# Local development conveniences, merged automatically by `docker compose up`.
+# Production deployments use docker-compose.prod.yml (published images) instead.
+services:
+  # Bound to localhost only, for running the apps on the host (pnpm dev).
+  postgres:
+    ports:
+      - "127.0.0.1:${POSTGRES_DEV_PORT:-5432}:5432"
+  redis:
+    ports:
+      - "127.0.0.1:${REDIS_DEV_PORT:-6379}:6379"
+
+  api:
+    environment:
+      # Lets local providers (Mailpit, MinIO, Stalwart) live on the Docker network.
+      ALLOW_PRIVATE_NETWORK_TARGETS: "true"
+  worker:
+    environment:
+      ALLOW_PRIVATE_NETWORK_TARGETS: "true"
+
+  # Catches every email sent through a "Generic SMTP" provider configured with host mailpit, port 1025, security none.
+  mailpit:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8025:8025"
+    networks: [internal]

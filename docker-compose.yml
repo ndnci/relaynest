@@ -1,0 +1,183 @@
+# Relaynest — complete stack. Start with:  docker compose up --build
+# Configuration: copy .env.example to .env (every variable is optional for a local start).
+name: relaynest
+
+x-api-env: &api-env
+  NODE_ENV: production
+  TZ: UTC
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+  APP_URL: http://api:3333
+  PUBLIC_URL: ${PUBLIC_URL:-http://localhost:3000}
+  TRUST_PROXY: "true"
+  CORS_ORIGINS: ${CORS_ORIGINS:-}
+  RELAYNEST_MASTER_KEY: ${RELAYNEST_MASTER_KEY:-}
+  RELAYNEST_PREVIOUS_MASTER_KEYS: ${RELAYNEST_PREVIOUS_MASTER_KEYS:-}
+  APP_KEY: ${APP_KEY:-}
+  INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:-}
+  DB_HOST: postgres
+  DB_PORT: 5432
+  DB_USER: ${POSTGRES_USER:-relaynest}
+  DB_PASSWORD: ${POSTGRES_PASSWORD:-relaynest}
+  DB_DATABASE: ${POSTGRES_DB:-relaynest}
+  REDIS_HOST: redis
+  REDIS_PORT: 6379
+  REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+  SESSION_DRIVER: redis
+  LIMITER_STORE: redis
+  STORAGE_LOCAL_DIR: /data/storage
+  ALLOW_PRIVATE_NETWORK_TARGETS: ${ALLOW_PRIVATE_NETWORK_TARGETS:-false}
+  SSRF_ALLOWED_HOSTS: ${SSRF_ALLOWED_HOSTS:-}
+  MAX_MESSAGE_BYTES: ${MAX_MESSAGE_BYTES:-26214400}
+  SMTP_GATEWAY_PUBLIC_HOST: ${SMTP_GATEWAY_PUBLIC_HOST:-localhost}
+  SMTP_GATEWAY_PUBLIC_PORT: ${SMTP_GATEWAY_PUBLIC_PORT:-587}
+  SMTP_GATEWAY_INTERNAL_URL: smtp://smtp-gateway:2587
+  MCP_PUBLIC_URL: ${MCP_PUBLIC_URL:-http://localhost:3100/mcp}
+  MCP_INTERNAL_URL: http://mcp:3100
+  SIGNUP_MODE: ${SIGNUP_MODE:-closed}
+  DNS_RESOLVERS: ${DNS_RESOLVERS:-1.1.1.1,8.8.8.8}
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-relaynest}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-relaynest}
+      POSTGRES_DB: ${POSTGRES_DB:-relaynest}
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [internal]
+
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [internal]
+
+  # One-shot: generates the master encryption key, app key and internal token (never overwritten).
+  secrets:
+    build: { context: ., target: api }
+    image: ${RELAYNEST_IMAGE_REGISTRY:-ghcr.io/relaynest}/relaynest-api:${RELAYNEST_VERSION:-latest}
+    command: ["node", "ace.js", "relaynest:secrets"]
+    user: root
+    restart: "no"
+    volumes:
+      - secrets:/secrets
+    networks: [internal]
+
+  api:
+    build: { context: ., target: api }
+    image: ${RELAYNEST_IMAGE_REGISTRY:-ghcr.io/relaynest}/relaynest-api:${RELAYNEST_VERSION:-latest}
+    restart: unless-stopped
+    environment:
+      <<: *api-env
+      RUN_MIGRATIONS: "true"
+    volumes:
+      - storage-data:/data/storage
+      - secrets:/secrets:ro
+    depends_on:
+      secrets: { condition: service_completed_successfully }
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    networks: [internal]
+
+  worker:
+    build: { context: ., target: api }
+    image: ${RELAYNEST_IMAGE_REGISTRY:-ghcr.io/relaynest}/relaynest-api:${RELAYNEST_VERSION:-latest}
+    restart: unless-stopped
+    command: ["node", "ace.js", "relaynest:worker"]
+    environment: *api-env
+    volumes:
+      - storage-data:/data/storage
+      - secrets:/secrets:ro
+    healthcheck:
+      test: ["CMD", "node", "-e", "const s=require('fs').statSync('/tmp/relaynest-worker-heartbeat');process.exit(Date.now()-s.mtimeMs<60000?0:1)"]
+      interval: 20s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+    depends_on:
+      api: { condition: service_healthy }
+    networks: [internal]
+
+  web:
+    build: { context: ., target: web }
+    image: ${RELAYNEST_IMAGE_REGISTRY:-ghcr.io/relaynest}/relaynest-web:${RELAYNEST_VERSION:-latest}
+    restart: unless-stopped
+    environment:
+      API_INTERNAL_URL: http://api:3333
+    ports:
+      - "${WEB_PORT:-3000}:3000"
+    depends_on:
+      api: { condition: service_healthy }
+    networks: [internal, public]
+
+  mcp:
+    build: { context: ., target: mcp }
+    image: ${RELAYNEST_IMAGE_REGISTRY:-ghcr.io/relaynest}/relaynest-mcp:${RELAYNEST_VERSION:-latest}
+    restart: unless-stopped
+    environment:
+      API_INTERNAL_URL: http://api:3333
+      MCP_ALLOWED_ORIGINS: ${MCP_ALLOWED_ORIGINS:-}
+    ports:
+      - "${MCP_PORT:-3100}:3100"
+    depends_on:
+      api: { condition: service_healthy }
+    networks: [internal, public]
+
+  smtp-gateway:
+    build: { context: ., target: smtp-gateway }
+    image: ${RELAYNEST_IMAGE_REGISTRY:-ghcr.io/relaynest}/relaynest-smtp-gateway:${RELAYNEST_VERSION:-latest}
+    restart: unless-stopped
+    environment:
+      API_INTERNAL_URL: http://api:3333
+      INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:-}
+      SMTP_HOSTNAME: ${SMTP_GATEWAY_PUBLIC_HOST:-localhost}
+      SMTP_TLS_KEY_PATH: ${SMTP_TLS_KEY_PATH:-}
+      SMTP_TLS_CERT_PATH: ${SMTP_TLS_CERT_PATH:-}
+      MAX_MESSAGE_BYTES: ${MAX_MESSAGE_BYTES:-26214400}
+    volumes:
+      - secrets:/secrets:ro
+      - ${SMTP_TLS_DIR:-./infrastructure/docker/tls}:/tls:ro
+    ports:
+      - "${SMTP_SUBMISSION_PORT:-587}:2587"
+      - "${SMTP_TLS_PORT:-465}:2465"
+    depends_on:
+      api: { condition: service_healthy }
+    networks: [internal, public]
+
+  # Optional mailbox server providing genuine IMAP: docker compose --profile stalwart up -d
+  stalwart:
+    image: stalwartlabs/stalwart:latest
+    profiles: [stalwart]
+    restart: unless-stopped
+    volumes:
+      - stalwart-data:/opt/stalwart
+    ports:
+      - "993:993"
+      - "8443:443"
+    networks: [internal, public]
+
+volumes:
+  postgres-data:
+  redis-data:
+  storage-data:
+  secrets:
+  stalwart-data:
+
+networks:
+  # Not reachable from outside: PostgreSQL and Redis publish no ports.
+  internal:
+  public:

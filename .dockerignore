@@ -1,0 +1,15 @@
+**/node_modules
+**/dist
+**/build
+**/.next
+**/.turbo
+**/coverage
+**/.env
+**/.env.*
+!**/.env.example
+apps/api/storage
+apps/api/tmp
+**/test-results
+**/playwright-report
+.git
+docs

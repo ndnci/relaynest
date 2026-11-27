@@ -1,0 +1,56 @@
+name: Publish images
+
+# Builds the Relaynest images and publishes them to GitHub Container Registry:
+#   ghcr.io/<owner>/relaynest-api, relaynest-web, relaynest-mcp, relaynest-smtp-gateway
+# Tags: `edge` for main, `x.y.z`, `x.y`, `x` and `latest` for version tags (v1.2.3).
+on:
+  push:
+    branches: [main]
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [api, web, mcp, smtp-gateway]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/relaynest-${{ matrix.target }}
+          labels: |
+            org.opencontainers.image.title=relaynest-${{ matrix.target }}
+            org.opencontainers.image.description=Relaynest ${{ matrix.target }} — open-source email infrastructure control plane
+            org.opencontainers.image.licenses=MIT
+          tags: |
+            type=edge,branch=main
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=semver,pattern={{major}}
+            type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/v') }}
+            type=sha
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: ${{ matrix.target }}
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=${{ matrix.target }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.target }}

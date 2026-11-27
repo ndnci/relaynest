@@ -1,0 +1,124 @@
+# Relaynest for Coolify (Resources → New → Docker Compose Empty, paste this file).
+# Coolify generates the SERVICE_* variables: assign a domain to `web` (port 3000)
+# and optionally to `mcp` (port 3100) in the service settings. Coolify's proxy
+# terminates HTTPS. Expose SMTP ports 587/465 on the server firewall if you use
+# the SMTP gateway, and back up the `secrets` volume (it holds the master key).
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: relaynest
+      POSTGRES_PASSWORD: ${SERVICE_PASSWORD_POSTGRES}
+      POSTGRES_DB: relaynest
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U relaynest -d relaynest"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    image: redis:8-alpine
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  secrets:
+    image: ghcr.io/relaynest/relaynest-api:${RELAYNEST_VERSION:-latest}
+    command: ["node", "ace.js", "relaynest:secrets"]
+    user: root
+    restart: "no"
+    volumes:
+      - secrets:/secrets
+    exclude_from_hc: true
+
+  api:
+    image: ghcr.io/relaynest/relaynest-api:${RELAYNEST_VERSION:-latest}
+    environment: &env
+      NODE_ENV: production
+      APP_URL: http://api:3333
+      PUBLIC_URL: ${SERVICE_FQDN_WEB}
+      TRUST_PROXY: "true"
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: relaynest
+      DB_PASSWORD: ${SERVICE_PASSWORD_POSTGRES}
+      DB_DATABASE: relaynest
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      SESSION_DRIVER: redis
+      LIMITER_STORE: redis
+      STORAGE_LOCAL_DIR: /data/storage
+      SMTP_GATEWAY_PUBLIC_HOST: ${SMTP_GATEWAY_PUBLIC_HOST:-}
+      SMTP_GATEWAY_PUBLIC_PORT: ${SMTP_GATEWAY_PUBLIC_PORT:-587}
+      SMTP_GATEWAY_INTERNAL_URL: smtp://smtp-gateway:2587
+      MCP_PUBLIC_URL: ${SERVICE_FQDN_MCP:-}/mcp
+      MCP_INTERNAL_URL: http://mcp:3100
+      SIGNUP_MODE: closed
+      RUN_MIGRATIONS: "true"
+    volumes:
+      - storage-data:/data/storage
+      - secrets:/secrets:ro
+    depends_on:
+      secrets: { condition: service_completed_successfully }
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+
+  worker:
+    image: ghcr.io/relaynest/relaynest-api:${RELAYNEST_VERSION:-latest}
+    command: ["node", "ace.js", "relaynest:worker"]
+    environment:
+      <<: *env
+      RUN_MIGRATIONS: "false"
+    volumes:
+      - storage-data:/data/storage
+      - secrets:/secrets:ro
+    healthcheck:
+      test: ["CMD", "node", "-e", "const s=require('fs').statSync('/tmp/relaynest-worker-heartbeat');process.exit(Date.now()-s.mtimeMs<60000?0:1)"]
+      interval: 20s
+      start_period: 30s
+    depends_on:
+      api: { condition: service_healthy }
+
+  web:
+    image: ghcr.io/relaynest/relaynest-web:${RELAYNEST_VERSION:-latest}
+    environment:
+      SERVICE_FQDN_WEB_3000: ${SERVICE_FQDN_WEB_3000}
+      API_INTERNAL_URL: http://api:3333
+    depends_on:
+      api: { condition: service_healthy }
+
+  mcp:
+    image: ghcr.io/relaynest/relaynest-mcp:${RELAYNEST_VERSION:-latest}
+    environment:
+      SERVICE_FQDN_MCP_3100: ${SERVICE_FQDN_MCP_3100}
+      API_INTERNAL_URL: http://api:3333
+    depends_on:
+      api: { condition: service_healthy }
+
+  smtp-gateway:
+    image: ghcr.io/relaynest/relaynest-smtp-gateway:${RELAYNEST_VERSION:-latest}
+    environment:
+      API_INTERNAL_URL: http://api:3333
+      SMTP_HOSTNAME: ${SMTP_GATEWAY_PUBLIC_HOST:-localhost}
+      SMTP_TLS_KEY_PATH: ${SMTP_TLS_KEY_PATH:-}
+      SMTP_TLS_CERT_PATH: ${SMTP_TLS_CERT_PATH:-}
+    volumes:
+      - secrets:/secrets:ro
+    ports:
+      - "587:2587"
+      - "465:2465"
+    depends_on:
+      api: { condition: service_healthy }
+
+volumes:
+  postgres-data:
+  redis-data:
+  storage-data:
+  secrets:

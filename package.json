@@ -19,7 +19,12 @@
     "db:migrate": "pnpm --filter @relaynest/api run migrate",
     "db:seed": "pnpm --filter @relaynest/api run seed",
     "db:backup": "sh infrastructure/scripts/db-backup.sh",
-    "db:restore": "sh infrastructure/scripts/db-restore.sh"
+    "db:restore": "sh infrastructure/scripts/db-restore.sh",
+    "dev:infra": "sh infrastructure/scripts/dev.sh",
+    "start": "docker compose -f docker-compose.prod.yml up -d",
+    "test:e2e": "pnpm --filter @relaynest/e2e e2e",
+    "test:ui": "pnpm --filter @relaynest/e2e ui",
+    "secrets": "sh infrastructure/scripts/generate-secrets.sh"
   },
   "devDependencies": {
     "prettier": "^3.6.2",

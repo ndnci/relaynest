@@ -19,7 +19,7 @@ import { formatDate, fromNow } from '@/lib/format'
 interface SystemInfo { mcp: { configured: boolean; ok?: boolean; publicUrl: string | null; detail?: { requests?: number } }; publicUrl: string }
 
 function configSnippets(token: string, apiUrl: string, mcpUrl: string | null) {
-  const stdio = JSON.stringify({ mcpServers: { relaynest: { command: 'npx', args: ['-y', '@relaynest/mcp'], env: { RELAYNEST_API_URL: apiUrl, RELAYNEST_API_TOKEN: token } } } }, null, 2)
+  const stdio = JSON.stringify({ mcpServers: { relaynest: { command: 'node', args: ['/path/to/relaynest/apps/mcp/dist/stdio.js'], env: { RELAYNEST_API_URL: apiUrl, RELAYNEST_API_TOKEN: token } } } }, null, 2)
   const docker = JSON.stringify({ mcpServers: { relaynest: { command: 'docker', args: ['run', '-i', '--rm', '-e', 'RELAYNEST_API_URL', '-e', 'RELAYNEST_API_TOKEN', 'ghcr.io/relaynest/relaynest-mcp:latest', 'node', 'dist/stdio.js'], env: { RELAYNEST_API_URL: apiUrl, RELAYNEST_API_TOKEN: token } } } }, null, 2)
   const http = JSON.stringify({ mcpServers: { relaynest: { type: 'http', url: mcpUrl ?? 'https://mcp.example.com/mcp', headers: { Authorization: `Bearer ${token}` } } } }, null, 2)
   return { stdio, docker, http }

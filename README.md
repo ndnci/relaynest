@@ -1,0 +1,123 @@
+# Relaynest
+
+**Open-source, self-hostable, provider-agnostic email infrastructure control plane.**
+
+Relaynest manages email domains, identities, aliases, mailboxes, SMTP credentials, incoming
+messages, storage and email providers from one interface — and exposes them to AI agents through
+an MCP server. It is not a mailbox host: it orchestrates the providers you choose (Amazon SES,
+Resend, Mailgun, Postmark, Brevo, Cloudflare, any SMTP server) and stores your mail where you
+decide (local disk, Amazon S3, Cloudflare R2, any S3-compatible service).
+
+```
+           ┌──────────── web (Next.js) ─────────────┐   ┌── AI agents ──┐   ┌── SMTP clients ──┐
+           │  dashboard · inbox · DNS · providers   │   │  MCP (stdio / │   │  SMTP gateway    │
+           └──────────────── /api proxy ────────────┘   │  Streamable   │   │  587 / 465       │
+                                │                       │  HTTP)        │   └────────┬─────────┘
+                                ▼                       └──────┬────────┘            │
+                  ┌───────── API (AdonisJS) ─────────┐◄────────┘◄───────────────────┘
+                  │ business logic · authorization   │
+                  │ provider adapters · audit        │──► PostgreSQL (metadata)
+                  └───────┬──────────────────┬───────┘──► Object storage (raw MIME, attachments)
+                          │ BullMQ (Redis)   │
+                  ┌───────▼────── worker ────▼───────┐
+                  │ inbound pipeline · delivery ·    │──► Email / DNS / storage / mailbox providers
+                  │ DNS checks · retention · SQS     │
+                  └──────────────────────────────────┘
+```
+
+## Highlights
+
+- **Provider independence** — email, storage, DNS and mailbox providers are separate, swappable
+  adapters with declared capabilities. Unsupported features are shown as unsupported, never faked.
+- **Safe domain onboarding** — public DNS diagnostics (MX, SPF, DKIM, DMARC, nameservers),
+  detection of existing mail services (Google Workspace, Microsoft 365, Zoho…), random dedicated
+  subdomain suggestions, SPF merging (never two SPF records), dry-run DNS automation that never
+  overwrites existing records.
+- **Identities ≠ mailboxes** — virtual identities (send/receive/send-only/receive-only) routed to
+  mailboxes, aliases, routing rules, catch-all disabled by default.
+- **SMTP credentials** — per-identity Relaynest SMTP gateway accounts (any provider) or native
+  provider credentials (Amazon SES: dedicated IAM user restricted with `ses:FromAddress`).
+- **Durable inbound pipeline** — every message is persisted (or durably buffered in S3/SQS for
+  SES) before the provider is acknowledged, then parsed, routed and stored asynchronously with
+  retries, deduplication and dead letters.
+- **Real IMAP only when real** — optional Stalwart integration provisions genuine mailboxes and
+  IMAP credentials; Relaynest never invents IMAP credentials for SES-only identities.
+- **MCP server** — 28 tools over STDIO and Streamable HTTP, scoped tokens restricted to identities
+  and mailboxes, every tool call audited.
+- **Security** — Argon2id, AES-256-GCM envelope encryption with an environment master key, RBAC +
+  scopes shared by REST, MCP and SMTP, CSRF, strict CORS, SSRF guard, webhook signature
+  verification, sanitized HTML in a sandboxed iframe, audit logs.
+- **i18n** — `next-intl` and `@adonisjs/i18n`; English ships today, other locales are message files.
+
+## Quick start
+
+```bash
+git clone https://github.com/relaynest/relaynest.git && cd relaynest
+docker compose up --build
+```
+
+Open <http://localhost:3000> and create the first account (it becomes the workspace owner).
+Instance secrets (master key, app key, internal token) are generated on first start into the
+`secrets` volume — **back it up** (see [Backup & recovery](docs/backup-recovery.md)).
+
+Local services started by `docker compose up`: web `:3000`, MCP `:3100`, SMTP gateway `:587/:465`,
+Mailpit `127.0.0.1:8025` (development only, catches mail sent to `mailpit:1025`).
+
+### Install from published images (VPS, Coolify…)
+
+Images are published to GitHub Container Registry on every release:
+
+| Image | Purpose |
+| --- | --- |
+| `ghcr.io/relaynest/relaynest-api` | API (and background worker with `node ace.js relaynest:worker`) |
+| `ghcr.io/relaynest/relaynest-web` | Web interface |
+| `ghcr.io/relaynest/relaynest-mcp` | MCP server (Streamable HTTP, or STDIO with `node dist/stdio.js`) |
+| `ghcr.io/relaynest/relaynest-smtp-gateway` | SMTP submission gateway |
+
+```bash
+curl -O https://raw.githubusercontent.com/relaynest/relaynest/main/docker-compose.prod.yml
+curl -o .env https://raw.githubusercontent.com/relaynest/relaynest/main/.env.example
+# edit .env: PUBLIC_URL, POSTGRES_PASSWORD, SMTP_GATEWAY_PUBLIC_HOST…
+docker compose -f docker-compose.prod.yml up -d
+```
+
+**Coolify:** create a *Docker Compose* resource and paste
+[`deploy/coolify/docker-compose.yml`](deploy/coolify/docker-compose.yml) — Coolify generates the
+database password and HTTPS domains. Details in [Production deployment](docs/deployment.md).
+
+## Documentation
+
+| Topic | |
+| --- | --- |
+| [Architecture](docs/architecture.md) | Components, data model, pipelines, design decisions |
+| [Configuration](docs/configuration.md) | Every environment variable |
+| [Docker](docs/docker.md) | Compose files, images, volumes, health checks |
+| [Production deployment](docs/deployment.md) | VPS, reverse proxies (Caddy, Traefik, Nginx), Coolify |
+| [Providers](docs/providers.md) | Capabilities and exact limitations of every provider |
+| [Storage](docs/storage.md) | Local, S3, R2, S3-compatible, SES ingress buffer, retention |
+| [AWS IAM setup](docs/aws-iam.md) | Minimum IAM policies (normal operation and provisioning) |
+| [Amazon SES domain setup](docs/ses-setup.md) | Step-by-step sending and receiving with SES |
+| [DNS](docs/dns.md) | Diagnostics, required records, SPF merging, DNS providers |
+| [SMTP](docs/smtp.md) | SMTP gateway and native credentials |
+| [IMAP](docs/imap.md) | Stalwart and generic IMAP integrations |
+| [MCP](docs/mcp.md) | Tools, scopes, STDIO and HTTP configuration, Hermes and other clients |
+| [Security](SECURITY.md) | Security model and vulnerability reporting |
+| [Backup & recovery](docs/backup-recovery.md) | Database, storage and master key |
+| [Troubleshooting](docs/troubleshooting.md) | Common problems |
+| [REST API](docs/api.md) | OpenAPI document at `/api/v1/openapi.json`, viewer at `/api/docs` |
+
+## Development
+
+```bash
+corepack enable
+pnpm install
+pnpm dev:infra        # PostgreSQL, Redis and Mailpit in Docker, apps with hot reload
+pnpm lint && pnpm typecheck && pnpm test
+pnpm test:e2e         # against a running stack (see e2e/)
+```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md).
+
+## License
+
+[MIT](LICENSE)
