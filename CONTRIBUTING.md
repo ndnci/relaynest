@@ -9,7 +9,7 @@ libraries, architecture guard-rails).
 ```bash
 corepack enable
 pnpm install
-docker compose up -d postgres redis mailpit     # localhost-only ports from the override file
+make infra                                      # PostgreSQL, Redis, Mailpit on localhost-only ports
 pnpm turbo run build --filter=./packages/*
 cp apps/api/.env.example apps/api/.env          # fill RELAYNEST_MASTER_KEY, APP_KEY, INTERNAL_API_TOKEN (pnpm secrets)
 pnpm --filter @relaynest/api migrate
@@ -17,6 +17,7 @@ pnpm dev
 ```
 
 Web: <http://localhost:3000>, API: <http://localhost:3333>, Mailpit: <http://localhost:8025>.
+Run `make` to list every shortcut (stack, tests, lint, backups).
 Run the worker with `pnpm --filter @relaynest/api worker`.
 
 ## Tests

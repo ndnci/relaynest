@@ -1,0 +1,18 @@
+# Local reverse proxy (docker-compose.override.yml only). Plain HTTP: every *.localhost name
+# resolves to the loopback interface and browsers treat it as a secure context.
+{
+	auto_https off
+	admin off
+}
+
+http://relaynest.localhost {
+	reverse_proxy web:3000
+}
+
+http://mcp.relaynest.localhost {
+	reverse_proxy mcp:3100
+}
+
+http://mail.relaynest.localhost {
+	reverse_proxy mailpit:8025
+}

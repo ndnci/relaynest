@@ -5,7 +5,7 @@
 | File | Use |
 | --- | --- |
 | `docker-compose.yml` | Complete stack, built from source: `docker compose up --build` |
-| `docker-compose.override.yml` | Merged automatically for local use: Mailpit, PostgreSQL/Redis bound to `127.0.0.1`, private provider endpoints allowed |
+| `docker-compose.override.yml` | Merged automatically for local use: Mailpit, a Caddy proxy serving `relaynest.localhost`, `mcp.relaynest.localhost` and `mail.relaynest.localhost`, PostgreSQL/Redis bound to `127.0.0.1`, private provider endpoints allowed |
 | `docker-compose.prod.yml` | Production from published GHCR images: `docker compose -f docker-compose.prod.yml up -d` |
 | `deploy/coolify/docker-compose.yml` | Coolify resource with generated passwords and domains |
 
@@ -49,6 +49,9 @@ docker build --target smtp-gateway -t relaynest-smtp-gateway .
 ```
 
 ## Common commands
+
+The `Makefile` wraps the usual tasks (`make up`, `make down`, `make logs s=api`, `make ps`,
+`make migrate`, `make reset`; run `make` for the full list). The underlying commands:
 
 ```bash
 docker compose up -d --build              # start / update from source

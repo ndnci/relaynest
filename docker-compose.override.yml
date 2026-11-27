@@ -10,12 +10,26 @@ services:
       - "127.0.0.1:${REDIS_DEV_PORT:-6379}:6379"
 
   api:
-    environment:
+    environment: &local-env
       # Lets local providers (Mailpit, MinIO, Stalwart) live on the Docker network.
       ALLOW_PRIVATE_NETWORK_TARGETS: "true"
+      PUBLIC_URL: ${PUBLIC_URL:-http://relaynest.localhost}
+      MCP_PUBLIC_URL: ${MCP_PUBLIC_URL:-http://mcp.relaynest.localhost/mcp}
   worker:
-    environment:
-      ALLOW_PRIVATE_NETWORK_TARGETS: "true"
+    environment: *local-env
+
+  # Friendly local hostnames: http://relaynest.localhost, http://mcp.relaynest.localhost/mcp and
+  # http://mail.relaynest.localhost (Mailpit). *.localhost always resolves to the loopback interface.
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    volumes:
+      - ./infrastructure/docker/Caddyfile.local:/etc/caddy/Caddyfile:ro
+    ports:
+      - "127.0.0.1:${PROXY_PORT:-80}:80"
+      - "[::1]:${PROXY_PORT:-80}:80"
+    depends_on: [web, mcp, mailpit]
+    networks: [internal]
 
   # Catches every email sent through a "Generic SMTP" provider configured with host mailpit, port 1025, security none.
   mailpit:
