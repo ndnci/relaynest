@@ -12,7 +12,8 @@ class RelaynestNamingStrategy extends SnakeCaseNamingStrategy {
 
 /** JSONB column helper: pg returns parsed objects, Lucid must stringify on write. */
 export const json = {
-  prepare: (value: unknown) => (value === undefined ? undefined : value === null ? null : JSON.stringify(value)),
+  prepare: (value: unknown) =>
+    value === undefined ? undefined : value === null ? null : JSON.stringify(value),
   consume: (value: unknown) => (typeof value === 'string' ? JSON.parse(value) : value),
 }
 

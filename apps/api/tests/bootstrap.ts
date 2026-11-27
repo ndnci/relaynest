@@ -6,7 +6,12 @@ import { pluginAdonisJS } from '@japa/plugin-adonisjs'
 import testUtils from '@adonisjs/core/services/test_utils'
 import { sessionApiClient } from '@adonisjs/session/plugins/api_client'
 
-export const plugins: Config['plugins'] = [assert(), pluginAdonisJS(app), apiClient(), sessionApiClient(app)]
+export const plugins: Config['plugins'] = [
+  assert(),
+  pluginAdonisJS(app),
+  apiClient(),
+  sessionApiClient(app),
+]
 
 /** Migrations run once; each functional test file truncates what it needs. */
 export const runnerHooks: Required<Pick<Config, 'setup' | 'teardown'>> = {

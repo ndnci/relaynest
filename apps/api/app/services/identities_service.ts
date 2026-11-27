@@ -22,9 +22,19 @@ async function assertMailbox(workspaceId: string, mailboxId: string | null | und
   if (!mailbox) throw new ApiError('mailbox_not_found', 404)
 }
 
-async function assertAddressFree(workspaceId: string, address: string, except?: { identityId?: string; aliasId?: string }) {
-  const identity = await EmailIdentity.query().where({ workspaceId, address }).if(except?.identityId, (q) => q.whereNot('id', except!.identityId!)).first()
-  const alias = await EmailAlias.query().where({ workspaceId, address }).if(except?.aliasId, (q) => q.whereNot('id', except!.aliasId!)).first()
+async function assertAddressFree(
+  workspaceId: string,
+  address: string,
+  except?: { identityId?: string; aliasId?: string }
+) {
+  const identity = await EmailIdentity.query()
+    .where({ workspaceId, address })
+    .if(except?.identityId, (q) => q.whereNot('id', except!.identityId!))
+    .first()
+  const alias = await EmailAlias.query()
+    .where({ workspaceId, address })
+    .if(except?.aliasId, (q) => q.whereNot('id', except!.aliasId!))
+    .first()
   if (identity || alias) throw new ApiError('address_in_use', 409, { address })
 }
 
@@ -43,19 +53,38 @@ export class IdentitiesService {
     await assertAddressFree(workspaceId, address)
     await assertMailbox(workspaceId, input.mailboxId)
     if (input.sendingProviderId) {
-      const p = await ProviderConnection.query().where({ id: input.sendingProviderId, workspaceId, kind: 'email' }).first()
+      const p = await ProviderConnection.query()
+        .where({ id: input.sendingProviderId, workspaceId, kind: 'email' })
+        .first()
       if (!p) throw new ApiError('provider_not_found', 404)
     }
-    if ((input.mode === 'receive_only' || input.mode === 'send_receive') && !domain.receivingEnabled) {
+    if (
+      (input.mode === 'receive_only' || input.mode === 'send_receive') &&
+      !domain.receivingEnabled
+    ) {
       // Receiving identities are allowed but will not receive until the domain has a receiving provider.
     }
     return db.transaction(async (trx) => {
       let mailboxId = input.mailboxId ?? null
       if (!mailboxId && input.createMailbox) {
-        const mailbox = await Mailbox.create({ workspaceId, name: input.createMailbox, backend: 'relaynest', syncState: {} }, { client: trx })
+        const mailbox = await Mailbox.create(
+          { workspaceId, name: input.createMailbox, backend: 'relaynest', syncState: {} },
+          { client: trx }
+        )
         mailboxId = mailbox.id
       }
-      return EmailIdentity.create({ workspaceId, domainId: domain.id, address, displayName: input.displayName ?? null, mode: input.mode, mailboxId, sendingProviderId: input.sendingProviderId ?? null }, { client: trx })
+      return EmailIdentity.create(
+        {
+          workspaceId,
+          domainId: domain.id,
+          address,
+          displayName: input.displayName ?? null,
+          mode: input.mode,
+          mailboxId,
+          sendingProviderId: input.sendingProviderId ?? null,
+        },
+        { client: trx }
+      )
     })
   }
 
@@ -65,24 +94,63 @@ export class IdentitiesService {
       displayName: input.displayName !== undefined ? input.displayName : identity.displayName,
       mode: input.mode ?? identity.mode,
       mailboxId: input.mailboxId !== undefined ? input.mailboxId : identity.mailboxId,
-      sendingProviderId: input.sendingProviderId !== undefined ? input.sendingProviderId : identity.sendingProviderId,
+      sendingProviderId:
+        input.sendingProviderId !== undefined
+          ? input.sendingProviderId
+          : identity.sendingProviderId,
     })
     await identity.save()
     return identity
   }
 
-  async createAlias(workspaceId: string, input: { address: string; identityId?: string | null; mailboxId?: string | null; forwardTo?: string[]; enabled?: boolean }) {
+  async createAlias(
+    workspaceId: string,
+    input: {
+      address: string
+      identityId?: string | null
+      mailboxId?: string | null
+      forwardTo?: string[]
+      enabled?: boolean
+    }
+  ) {
     const { domain, address } = await domainForAddress(workspaceId, input.address)
     await assertAddressFree(workspaceId, address)
     await assertMailbox(workspaceId, input.mailboxId)
-    if (input.identityId && !(await EmailIdentity.query().where({ id: input.identityId, workspaceId }).first())) throw new ApiError('identity_not_found', 404)
-    if (!input.identityId && !input.mailboxId && !(input.forwardTo?.length)) throw new ApiError('alias_destination_required', 422)
-    return EmailAlias.create({ workspaceId, domainId: domain.id, address, identityId: input.identityId ?? null, mailboxId: input.mailboxId ?? null, forwardTo: input.forwardTo ?? [], enabled: input.enabled ?? true })
+    if (
+      input.identityId &&
+      !(await EmailIdentity.query().where({ id: input.identityId, workspaceId }).first())
+    )
+      throw new ApiError('identity_not_found', 404)
+    if (!input.identityId && !input.mailboxId && !input.forwardTo?.length)
+      throw new ApiError('alias_destination_required', 422)
+    return EmailAlias.create({
+      workspaceId,
+      domainId: domain.id,
+      address,
+      identityId: input.identityId ?? null,
+      mailboxId: input.mailboxId ?? null,
+      forwardTo: input.forwardTo ?? [],
+      enabled: input.enabled ?? true,
+    })
   }
 
-  async createRule(workspaceId: string, input: { domainId?: string | null; matchType: RoutingRuleMatchType; pattern: string; mailboxId: string; priority?: number; enabled?: boolean }) {
+  async createRule(
+    workspaceId: string,
+    input: {
+      domainId?: string | null
+      matchType: RoutingRuleMatchType
+      pattern: string
+      mailboxId: string
+      priority?: number
+      enabled?: boolean
+    }
+  ) {
     await assertMailbox(workspaceId, input.mailboxId)
-    if (input.domainId && !(await Domain.query().where({ id: input.domainId, workspaceId }).first())) throw new ApiError('domain_not_found', 404)
+    if (
+      input.domainId &&
+      !(await Domain.query().where({ id: input.domainId, workspaceId }).first())
+    )
+      throw new ApiError('domain_not_found', 404)
     if (input.matchType === 'regex') {
       try {
         new RegExp(input.pattern)
@@ -91,7 +159,15 @@ export class IdentitiesService {
       }
     }
     if (input.matchType === 'catch_all') throw new ApiError('routing_use_domain_catch_all', 422)
-    return MailboxRoutingRule.create({ workspaceId, domainId: input.domainId ?? null, matchType: input.matchType, pattern: input.pattern.toLowerCase(), mailboxId: input.mailboxId, priority: input.priority ?? 100, enabled: input.enabled ?? true })
+    return MailboxRoutingRule.create({
+      workspaceId,
+      domainId: input.domainId ?? null,
+      matchType: input.matchType,
+      pattern: input.pattern.toLowerCase(),
+      mailboxId: input.mailboxId,
+      priority: input.priority ?? 100,
+      enabled: input.enabled ?? true,
+    })
   }
 
   /** Catch-all is disabled by default and must be enabled explicitly with a destination mailbox. */

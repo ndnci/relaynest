@@ -1,5 +1,7 @@
-import { S3Client, GetObjectCommand, DeleteObjectCommand } from '@aws-sdk/client-s3'
-import { SQSClient, ReceiveMessageCommand, DeleteMessageCommand } from '@aws-sdk/client-sqs'
+import type { S3Client} from '@aws-sdk/client-s3';
+import { GetObjectCommand, DeleteObjectCommand } from '@aws-sdk/client-s3'
+import type { SQSClient} from '@aws-sdk/client-sqs';
+import { ReceiveMessageCommand, DeleteMessageCommand } from '@aws-sdk/client-sqs'
 import type { EmailReceivingProvider, InboundEnvelope, QueueBatchItem, RequiredDnsRecord } from '@relaynest/provider-contracts'
 import type { SesConfig } from './config.js'
 import { awsError } from './errors.js'

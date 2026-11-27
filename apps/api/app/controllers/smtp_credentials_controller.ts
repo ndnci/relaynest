@@ -9,14 +9,22 @@ import { smtpCreateValidator, smtpTestValidator } from '#validators/common'
 
 export default class SmtpCredentialsController {
   async #find(ctx: HttpContext) {
-    const credential = await findInWorkspace(SmtpCredential, ctx.params.id, ctx.principal!.workspaceId, 'smtp_credential')
-    if (!ctx.permissions.canAccessIdentity(credential.identityId)) throw ApiError.notFound('smtp_credential')
+    const credential = await findInWorkspace(
+      SmtpCredential,
+      ctx.params.id,
+      ctx.principal!.workspaceId,
+      'smtp_credential'
+    )
+    if (!ctx.permissions.canAccessIdentity(credential.identityId))
+      throw ApiError.notFound('smtp_credential')
     return credential
   }
 
   async index(ctx: HttpContext) {
     ctx.permissions.require('smtp:read')
-    const query = SmtpCredential.query().where('workspaceId', ctx.principal!.workspaceId).orderBy('createdAt', 'desc')
+    const query = SmtpCredential.query()
+      .where('workspaceId', ctx.principal!.workspaceId)
+      .orderBy('createdAt', 'desc')
     if (ctx.principal!.identityIds) query.whereIn('identityId', [...ctx.principal!.identityIds])
     if (ctx.request.input('identityId')) query.where('identityId', ctx.request.input('identityId'))
     return { gateway: gatewayEndpoint(), credentials: (await query).map(presentCredential) }
@@ -31,11 +39,27 @@ export default class SmtpCredentialsController {
   async store(ctx: HttpContext) {
     ctx.permissions.require('smtp:manage')
     const data = await ctx.request.validateUsing(smtpCreateValidator)
-    const identity = await findInWorkspace(EmailIdentity, data.identityId, ctx.principal!.workspaceId, 'identity')
+    const identity = await findInWorkspace(
+      EmailIdentity,
+      data.identityId,
+      ctx.principal!.workspaceId,
+      'identity'
+    )
     if (!ctx.permissions.canAccessIdentity(identity.id)) throw ApiError.notFound('identity')
-    const result = data.type === 'gateway' ? await smtp.createGateway(identity, data) : await smtp.createNative(identity, data)
-    await auditFromContext(ctx, 'smtp.create', { type: 'smtp_credential', id: result.credential.id }, { type: data.type, identity: identity.address })
-    return ctx.response.created({ credential: presentCredential(result.credential), password: result.password })
+    const result =
+      data.type === 'gateway'
+        ? await smtp.createGateway(identity, data)
+        : await smtp.createNative(identity, data)
+    await auditFromContext(
+      ctx,
+      'smtp.create',
+      { type: 'smtp_credential', id: result.credential.id },
+      { type: data.type, identity: identity.address }
+    )
+    return ctx.response.created({
+      credential: presentCredential(result.credential),
+      password: result.password,
+    })
   }
 
   async rotate(ctx: HttpContext) {
@@ -61,7 +85,12 @@ export default class SmtpCredentialsController {
     if (credential.status !== 'active') throw new ApiError('smtp_credential_revoked', 409)
     const { password } = await ctx.request.validateUsing(smtpTestValidator)
     const result = await smtp.testLogin(credential, password)
-    await auditFromContext(ctx, 'smtp.test', { type: 'smtp_credential', id: credential.id }, { ok: result.ok })
+    await auditFromContext(
+      ctx,
+      'smtp.test',
+      { type: 'smtp_credential', id: credential.id },
+      { ok: result.ok }
+    )
     return result
   }
 }

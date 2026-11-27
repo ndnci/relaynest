@@ -13,11 +13,25 @@ export function endpointSecret(endpoint: WebhookEndpoint): string {
 }
 
 /** Returns (creating if needed) the webhook endpoint of a provider connection for a purpose. */
-export async function ensureEndpoint(connection: ProviderConnection, purpose: 'inbound' | 'events', domainId: string | null = null) {
-  const existing = await WebhookEndpoint.query().where({ providerConnectionId: connection.id, purpose }).first()
+export async function ensureEndpoint(
+  connection: ProviderConnection,
+  purpose: 'inbound' | 'events',
+  domainId: string | null = null
+) {
+  const existing = await WebhookEndpoint.query()
+    .where({ providerConnectionId: connection.id, purpose })
+    .first()
   if (existing) return existing
   const endpoint = new WebhookEndpoint()
-  endpoint.merge({ workspaceId: connection.workspaceId, providerConnectionId: connection.id, purpose, domainId, enabled: true, secretSource: 'relaynest', failureCount: 0 })
+  endpoint.merge({
+    workspaceId: connection.workspaceId,
+    providerConnectionId: connection.id,
+    purpose,
+    domainId,
+    enabled: true,
+    secretSource: 'relaynest',
+    failureCount: 0,
+  })
   endpoint.id = crypto.randomUUID()
   endpoint.secret = encryptor.encrypt(randomHex(32), endpointSecretContext(endpoint.id))
   await endpoint.save()
@@ -38,7 +52,8 @@ export function presentEndpoint(endpoint: WebhookEndpoint, revealSecret = false)
     purpose: endpoint.purpose,
     url: webhookUrl(endpoint),
     secretSource: endpoint.secretSource,
-    secret: revealSecret && endpoint.secretSource === 'relaynest' ? endpointSecret(endpoint) : undefined,
+    secret:
+      revealSecret && endpoint.secretSource === 'relaynest' ? endpointSecret(endpoint) : undefined,
     enabled: endpoint.enabled,
     lastReceivedAt: endpoint.lastReceivedAt?.toISO() ?? null,
     failureCount: endpoint.failureCount,

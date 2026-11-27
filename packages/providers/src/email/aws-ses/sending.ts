@@ -1,5 +1,7 @@
-import { SESv2Client, SendEmailCommand, GetAccountCommand, CreateEmailIdentityCommand, GetEmailIdentityCommand, PutEmailIdentityMailFromAttributesCommand, DeleteEmailIdentityCommand } from '@aws-sdk/client-sesv2'
-import { SESClient, GetSendStatisticsCommand } from '@aws-sdk/client-ses'
+import type { SESv2Client} from '@aws-sdk/client-sesv2';
+import { SendEmailCommand, GetAccountCommand, CreateEmailIdentityCommand, GetEmailIdentityCommand, PutEmailIdentityMailFromAttributesCommand, DeleteEmailIdentityCommand } from '@aws-sdk/client-sesv2'
+import type { SESClient} from '@aws-sdk/client-ses';
+import { GetSendStatisticsCommand } from '@aws-sdk/client-ses'
 import type {
   DomainOptions,
   DomainRegistration,

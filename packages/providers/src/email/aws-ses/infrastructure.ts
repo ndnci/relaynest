@@ -1,5 +1,6 @@
+import type {
+  S3Client} from '@aws-sdk/client-s3';
 import {
-  S3Client,
   HeadBucketCommand,
   CreateBucketCommand,
   PutBucketPolicyCommand,
@@ -8,10 +9,13 @@ import {
   PutBucketEncryptionCommand,
   type BucketLocationConstraint,
 } from '@aws-sdk/client-s3'
-import { SNSClient, CreateTopicCommand, SetTopicAttributesCommand, SubscribeCommand } from '@aws-sdk/client-sns'
-import { SQSClient, CreateQueueCommand, GetQueueAttributesCommand, GetQueueUrlCommand, SetQueueAttributesCommand } from '@aws-sdk/client-sqs'
+import type { SNSClient} from '@aws-sdk/client-sns';
+import { CreateTopicCommand, SetTopicAttributesCommand, SubscribeCommand } from '@aws-sdk/client-sns'
+import type { SQSClient} from '@aws-sdk/client-sqs';
+import { CreateQueueCommand, GetQueueAttributesCommand, GetQueueUrlCommand, SetQueueAttributesCommand } from '@aws-sdk/client-sqs'
+import type {
+  SESClient} from '@aws-sdk/client-ses';
 import {
-  SESClient,
   DescribeActiveReceiptRuleSetCommand,
   CreateReceiptRuleSetCommand,
   CreateReceiptRuleCommand,
@@ -19,13 +23,15 @@ import {
   SetActiveReceiptRuleSetCommand,
   DescribeReceiptRuleCommand,
 } from '@aws-sdk/client-ses'
+import type {
+  SESv2Client} from '@aws-sdk/client-sesv2';
 import {
-  SESv2Client,
   CreateConfigurationSetCommand,
   CreateConfigurationSetEventDestinationCommand,
   GetConfigurationSetCommand,
 } from '@aws-sdk/client-sesv2'
-import { STSClient, GetCallerIdentityCommand } from '@aws-sdk/client-sts'
+import type { STSClient} from '@aws-sdk/client-sts';
+import { GetCallerIdentityCommand } from '@aws-sdk/client-sts'
 import type { InboundInfrastructureInput, InfrastructurePlan, InfrastructureProvisioner } from '@relaynest/provider-contracts'
 import { ProviderError } from '@relaynest/provider-contracts'
 import { SES_RECEIVING_REGIONS, type SesConfig } from './config.js'

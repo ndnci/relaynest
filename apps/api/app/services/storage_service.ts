@@ -26,8 +26,14 @@ export class StorageService {
     const workspace = await Workspace.findOrFail(workspaceId)
     const id = workspace.settings.defaultStorageConnectionId
     if (id) {
-      const connection = await ProviderConnection.query().where({ id, workspaceId, kind: 'storage' }).first()
-      if (connection) return { connection, provider: await instanceFor(connection as ProviderConnection & { kind: 'storage' }) }
+      const connection = await ProviderConnection.query()
+        .where({ id, workspaceId, kind: 'storage' })
+        .first()
+      if (connection)
+        return {
+          connection,
+          provider: await instanceFor(connection as ProviderConnection & { kind: 'storage' }),
+        }
     }
     return { connection: null, provider: builtinLocal }
   }
@@ -38,9 +44,19 @@ export class StorageService {
     return instanceFor(connection as ProviderConnection & { kind: 'storage' })
   }
 
-  async put(input: { workspaceId: string; key: string; body: Buffer; kind: StorageObjectKind; contentType?: string; target?: ResolvedStorage }): Promise<StorageObject> {
+  async put(input: {
+    workspaceId: string
+    key: string
+    body: Buffer
+    kind: StorageObjectKind
+    contentType?: string
+    target?: ResolvedStorage
+  }): Promise<StorageObject> {
     const target = input.target ?? (await this.resolve(input.workspaceId))
-    const info = await target.provider.put(input.key, input.body, { contentType: input.contentType, metadata: { workspace: input.workspaceId, kind: input.kind } })
+    const info = await target.provider.put(input.key, input.body, {
+      contentType: input.contentType,
+      metadata: { workspace: input.workspaceId, kind: input.kind },
+    })
     const expected = createHash('sha256').update(input.body).digest('hex')
     if (info.sha256 !== expected) throw new ApiError('storage_integrity_failed', 500)
     return StorageObject.create({
@@ -58,7 +74,8 @@ export class StorageService {
   async read(object: StorageObject): Promise<Buffer> {
     const provider = await this.providerFor(object)
     const body = await provider.get(object.objectKey)
-    if (createHash('sha256').update(body).digest('hex') !== object.sha256) throw new ApiError('storage_integrity_failed', 500)
+    if (createHash('sha256').update(body).digest('hex') !== object.sha256)
+      throw new ApiError('storage_integrity_failed', 500)
     return body
   }
 

@@ -26,7 +26,12 @@ export default class Mailbox extends AppBaseModel {
   declare externalAddress: string | null
 
   @column(json)
-  declare syncState: { lastUid?: string; lastSyncAt?: string; lastError?: string | null; folder?: string }
+  declare syncState: {
+    lastUid?: string
+    lastSyncAt?: string
+    lastError?: string | null
+    folder?: string
+  }
 
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime

@@ -1,5 +1,6 @@
+import type {
+  IAMClient} from '@aws-sdk/client-iam';
 import {
-  IAMClient,
   CreateUserCommand,
   PutUserPolicyCommand,
   CreateAccessKeyCommand,
@@ -9,7 +10,8 @@ import {
   DeleteUserCommand,
   GetUserPolicyCommand,
 } from '@aws-sdk/client-iam'
-import { STSClient, GetCallerIdentityCommand } from '@aws-sdk/client-sts'
+import type { STSClient} from '@aws-sdk/client-sts';
+import { GetCallerIdentityCommand } from '@aws-sdk/client-sts'
 import { deriveSesSmtpPassword } from '@relaynest/core'
 import { ProviderError, type ScopedSmtpCredential, type SmtpCredentialProvider, type SmtpEndpoint } from '@relaynest/provider-contracts'
 import { SES_SMTP_REGIONS, type SesConfig } from './config.js'

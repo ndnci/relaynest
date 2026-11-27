@@ -1,5 +1,5 @@
 'use client'
-import { Suspense, useEffect, useState } from 'react'
+import { Suspense, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { useDebouncedValue, useMediaQuery } from '@mantine/hooks'
@@ -35,11 +35,14 @@ function Inbox() {
   const [unread, setUnread] = useState(false)
   const [archived, setArchived] = useState(false)
   const [range, setRange] = useState<[string | null, string | null]>([null, null])
-  const [page, setPage] = useState(1)
+  // The page resets to 1 whenever a filter changes.
+  const filterKey = JSON.stringify([mailboxId, identityId, direction, debouncedSearch, debouncedFrom, unread, archived, range])
+  const [pageState, setPageState] = useState({ key: filterKey, page: 1 })
+  const page = pageState.key === filterKey ? pageState.page : 1
+  const setPage = (value: number) => setPageState({ key: filterKey, page: value })
   const [selected, setSelected] = useState<string | null>(params.get('message'))
   const [compose, setCompose] = useState<ComposeMode | null>(null)
   const [threadId, setThreadId] = useState<string | null>(null)
-  useEffect(() => setPage(1), [mailboxId, identityId, direction, debouncedSearch, debouncedFrom, unread, archived, range])
 
   const query = useApiQuery<Paginated<MessageSummary>>(['messages', mailboxId, identityId, direction, debouncedSearch, debouncedFrom, unread, archived, range, page], '/messages', {
     query: { mailboxId, identityId, direction: direction === 'all' ? undefined : direction, q: debouncedSearch, from: debouncedFrom, unread: unread || undefined, archived, dateFrom: range[0] ?? undefined, dateTo: range[1] ? `${range[1]}T23:59:59Z` : undefined, page, perPage: 30 },

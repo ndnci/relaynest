@@ -12,8 +12,8 @@ if (!config.tlsKeyPath || !config.tlsCertPath) {
 
 const submission = createSmtpServer(false)
 const implicitTls = createSmtpServer(true)
-submission.listen(config.submissionPort, () => console.log(`[smtp-gateway] submission (STARTTLS) listening on ${config.submissionPort}`))
-implicitTls.listen(config.tlsPort, () => console.log(`[smtp-gateway] submissions (implicit TLS) listening on ${config.tlsPort}`))
+submission.listen(config.submissionPort, () => console.info(`[smtp-gateway] submission (STARTTLS) listening on ${config.submissionPort}`))
+implicitTls.listen(config.tlsPort, () => console.info(`[smtp-gateway] submissions (implicit TLS) listening on ${config.tlsPort}`))
 
 const health = createServer((req, res) => {
   if (req.url === '/health') {
@@ -23,10 +23,10 @@ const health = createServer((req, res) => {
   }
   res.writeHead(404).end()
 })
-health.listen(config.healthPort, () => console.log(`[smtp-gateway] health on ${config.healthPort}`))
+health.listen(config.healthPort, () => console.info(`[smtp-gateway] health on ${config.healthPort}`))
 
 const shutdown = () => {
-  console.log('[smtp-gateway] shutting down')
+  console.info('[smtp-gateway] shutting down')
   submission.close(() => implicitTls.close(() => health.close(() => process.exit(0))))
   setTimeout(() => process.exit(0), 10_000).unref()
 }

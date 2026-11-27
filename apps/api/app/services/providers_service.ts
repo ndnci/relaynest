@@ -5,7 +5,16 @@ import type { ConfigField, EmailProvider, ProviderDefinition } from '@relaynest/
 import ProviderConnection from '#models/provider_connection'
 import Domain from '#models/domain'
 import encryptor from '#services/crypto'
-import { assertConfigTargetsAllowed, definitionFor, evictInstance, fullConfig, instanceFor, providerContext, registry, secretContext } from '#services/provider_factory'
+import {
+  assertConfigTargetsAllowed,
+  definitionFor,
+  evictInstance,
+  fullConfig,
+  instanceFor,
+  providerContext,
+  registry,
+  secretContext,
+} from '#services/provider_factory'
 import { ApiError } from '#services/api_error'
 
 export interface ConnectionInput {
@@ -45,7 +54,9 @@ export function presentDefinition(def: ProviderDefinition<unknown, unknown>) {
 export function presentConnection(c: ProviderConnection) {
   const def = registry.get(c.kind, c.providerKey)
   const secretKeys = def?.secretFields ?? []
-  const configuredSecrets = c.secrets ? Object.keys(encryptor.decryptJson<Record<string, unknown>>(c.secrets, secretContext(c))) : []
+  const configuredSecrets = c.secrets
+    ? Object.keys(encryptor.decryptJson<Record<string, unknown>>(c.secrets, secretContext(c)))
+    : []
   return {
     id: c.id,
     kind: c.kind,
@@ -70,15 +81,25 @@ export function presentConnection(c: ProviderConnection) {
 
 export class ProvidersService {
   definitions(kind?: ProviderKind) {
-    return registry.list(kind).map((d) => presentDefinition(d as ProviderDefinition<unknown, unknown>))
+    return registry
+      .list(kind)
+      .map((d) => presentDefinition(d as ProviderDefinition<unknown, unknown>))
   }
 
   async validate(def: ProviderDefinition<unknown, unknown>, config: Record<string, unknown>) {
     const parsed = def.configSchema.safeParse(config)
-    if (!parsed.success) throw new ApiError('provider_config_invalid', 422, { provider: def.key }, parsed.error.issues.map((i) => ({ field: i.path.join('.'), message: i.message })))
-    await assertConfigTargetsAllowed(def, parsed.data as Record<string, unknown>).catch((error: Error) => {
-      throw new ApiError('provider_target_blocked', 422, { reason: error.message })
-    })
+    if (!parsed.success)
+      throw new ApiError(
+        'provider_config_invalid',
+        422,
+        { provider: def.key },
+        parsed.error.issues.map((i) => ({ field: i.path.join('.'), message: i.message }))
+      )
+    await assertConfigTargetsAllowed(def, parsed.data as Record<string, unknown>).catch(
+      (error: Error) => {
+        throw new ApiError('provider_target_blocked', 422, { reason: error.message })
+      }
+    )
     return parsed.data as Record<string, unknown>
   }
 
@@ -87,20 +108,41 @@ export class ProvidersService {
     const config = await this.validate(def, input.config)
     const { plain, secrets } = split(def, config)
     return db.transaction(async (trx) => {
-      if (input.isDefault) await ProviderConnection.query({ client: trx }).where({ workspaceId, kind: input.kind }).update({ isDefault: false })
+      if (input.isDefault)
+        await ProviderConnection.query({ client: trx })
+          .where({ workspaceId, kind: input.kind })
+          .update({ isDefault: false })
       const connection = new ProviderConnection()
       connection.useTransaction(trx)
       connection.id = crypto.randomUUID()
-      connection.merge({ workspaceId, kind: input.kind, providerKey: input.providerKey, name: input.name, config: plain, status: 'unknown', capabilities: {}, resources: {}, isDefault: Boolean(input.isDefault) })
-      connection.secrets = Object.keys(secrets).length ? encryptor.encryptJson(secrets, secretContext(connection)) : null
+      connection.merge({
+        workspaceId,
+        kind: input.kind,
+        providerKey: input.providerKey,
+        name: input.name,
+        config: plain,
+        status: 'unknown',
+        capabilities: {},
+        resources: {},
+        isDefault: Boolean(input.isDefault),
+      })
+      connection.secrets = Object.keys(secrets).length
+        ? encryptor.encryptJson(secrets, secretContext(connection))
+        : null
       await connection.save()
       return connection
     })
   }
 
   /** Updates a connection. Omitted or empty secret fields keep their current value. */
-  async update(connection: ProviderConnection, input: { name?: string; config?: Record<string, unknown>; isDefault?: boolean }) {
-    const def = definitionFor(connection.kind, connection.providerKey) as ProviderDefinition<unknown, unknown>
+  async update(
+    connection: ProviderConnection,
+    input: { name?: string; config?: Record<string, unknown>; isDefault?: boolean }
+  ) {
+    const def = definitionFor(connection.kind, connection.providerKey) as ProviderDefinition<
+      unknown,
+      unknown
+    >
     if (input.config) {
       const current = fullConfig(connection)
       const merged = { ...current }
@@ -111,12 +153,18 @@ export class ProvidersService {
       const config = await this.validate(def, merged)
       const { plain, secrets } = split(def, config)
       connection.config = plain
-      connection.secrets = Object.keys(secrets).length ? encryptor.encryptJson(secrets, secretContext(connection)) : null
+      connection.secrets = Object.keys(secrets).length
+        ? encryptor.encryptJson(secrets, secretContext(connection))
+        : null
       connection.status = 'unknown'
     }
     if (input.name) connection.name = input.name
     await db.transaction(async (trx) => {
-      if (input.isDefault) await ProviderConnection.query({ client: trx }).where({ workspaceId: connection.workspaceId, kind: connection.kind }).whereNot('id', connection.id).update({ isDefault: false })
+      if (input.isDefault)
+        await ProviderConnection.query({ client: trx })
+          .where({ workspaceId: connection.workspaceId, kind: connection.kind })
+          .whereNot('id', connection.id)
+          .update({ isDefault: false })
       if (input.isDefault !== undefined) connection.isDefault = input.isDefault
       connection.useTransaction(trx)
       await connection.save()
@@ -127,7 +175,10 @@ export class ProvidersService {
 
   /** Tests a configuration before saving it (no persistence). */
   async testDraft(kind: ProviderKind, providerKey: string, config: Record<string, unknown>) {
-    const def = definitionFor(kind, providerKey) as ProviderDefinition<unknown, { healthCheck(): Promise<{ ok: boolean; latencyMs: number; message?: string }> }>
+    const def = definitionFor(kind, providerKey) as ProviderDefinition<
+      unknown,
+      { healthCheck(): Promise<{ ok: boolean; latencyMs: number; message?: string }> }
+    >
     const parsed = await this.validate(def as ProviderDefinition<unknown, unknown>, config)
     const instance = def.create(parsed, providerContext())
     return instance.healthCheck()
@@ -138,7 +189,10 @@ export class ProvidersService {
     let result: { ok: boolean; latencyMs: number; message?: string }
     let capabilities: Record<string, unknown> = connection.capabilities
     try {
-      const instance = (await instanceFor(connection)) as { healthCheck(): Promise<{ ok: boolean; latencyMs: number; message?: string }>; capabilities?: Record<string, unknown> }
+      const instance = (await instanceFor(connection)) as {
+        healthCheck(): Promise<{ ok: boolean; latencyMs: number; message?: string }>
+        capabilities?: Record<string, unknown>
+      }
       result = await instance.healthCheck()
       capabilities = (instance.capabilities as Record<string, unknown>) ?? {}
     } catch (error) {
@@ -168,7 +222,14 @@ export class ProvidersService {
   }
 
   async remove(connection: ProviderConnection) {
-    const inUse = await Domain.query().where((q) => q.where('emailProviderId', connection.id).orWhere('receivingProviderId', connection.id).orWhere('dnsProviderId', connection.id)).first()
+    const inUse = await Domain.query()
+      .where((q) =>
+        q
+          .where('emailProviderId', connection.id)
+          .orWhere('receivingProviderId', connection.id)
+          .orWhere('dnsProviderId', connection.id)
+      )
+      .first()
     if (inUse) throw new ApiError('provider_in_use', 409, { domain: inUse.name })
     // Remote resources (AWS, DNS records...) are intentionally left untouched.
     await connection.delete()

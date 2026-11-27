@@ -1,7 +1,12 @@
 import type { HttpContext } from '@adonisjs/core/http'
 import type { NextFn } from '@adonisjs/core/types/http'
 import { PermissionEvaluator } from '@relaynest/core'
-import { membershipFor, principalForMember, principalForToken, verifyBearerToken } from '#services/principal_service'
+import {
+  membershipFor,
+  principalForMember,
+  principalForToken,
+  verifyBearerToken,
+} from '#services/principal_service'
 import { ApiError } from '#services/api_error'
 import { audit } from '#services/audit'
 
@@ -21,7 +26,17 @@ export default class PrincipalMiddleware {
       const tool = ctx.request.header('x-relaynest-mcp-tool')
       if (tool && /^[a-z_]{1,64}$/.test(tool)) {
         ctx.actorLabel = `mcp:${token.name}`
-        await audit({ workspaceId: token.workspaceId, action: 'mcp.tool_call', targetType: 'mcp_tool', targetId: tool, principal: ctx.principal, actorLabel: ctx.actorLabel, ip: ctx.request.ip(), requestId: ctx.request.id() ?? null, metadata: { method: ctx.request.method(), path: ctx.request.url() } })
+        await audit({
+          workspaceId: token.workspaceId,
+          action: 'mcp.tool_call',
+          targetType: 'mcp_tool',
+          targetId: tool,
+          principal: ctx.principal,
+          actorLabel: ctx.actorLabel,
+          ip: ctx.request.ip(),
+          requestId: ctx.request.id() ?? null,
+          metadata: { method: ctx.request.method(), path: ctx.request.url() },
+        })
       }
     } else if (await ctx.auth.use('web').check()) {
       const user = ctx.auth.use('web').user!

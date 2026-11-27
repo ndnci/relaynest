@@ -45,7 +45,9 @@ router
 router
   .group(() => {
     router.post('inbound/:endpointId', [WebhooksController, 'inbound'])
-    router.post('inbound/:endpointId/mime', [WebhooksController, 'inbound']).as('webhooks.inbound_mime')
+    router
+      .post('inbound/:endpointId/mime', [WebhooksController, 'inbound'])
+      .as('webhooks.inbound_mime')
     router.post('events/:endpointId', [WebhooksController, 'events'])
   })
   .prefix('/api/webhooks')

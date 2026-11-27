@@ -36,17 +36,27 @@ export function presentToken(t: ApiToken) {
 export class TokensService {
   async create(principal: Principal, input: TokenInput) {
     const scopes = [...new Set(input.scopes)]
-    if (scopes.length === 0 || !scopes.every(isScope)) throw new ApiError('token_scopes_invalid', 422)
+    if (scopes.length === 0 || !scopes.every(isScope))
+      throw new ApiError('token_scopes_invalid', 422)
     // No privilege escalation: a token can only carry scopes its creator holds.
     const missing = scopes.filter((s) => !principal.scopes.has(s as Scope))
-    if (missing.length) throw new ApiError('token_scope_escalation', 403, { scopes: missing.join(', ') })
+    if (missing.length)
+      throw new ApiError('token_scope_escalation', 403, { scopes: missing.join(', ') })
     if (input.identityIds?.length) {
-      const count = await EmailIdentity.query().where('workspaceId', principal.workspaceId).whereIn('id', input.identityIds).count('* as total')
-      if (Number(count[0].$extras.total) !== new Set(input.identityIds).size) throw new ApiError('identity_not_found', 404)
+      const count = await EmailIdentity.query()
+        .where('workspaceId', principal.workspaceId)
+        .whereIn('id', input.identityIds)
+        .count('* as total')
+      if (Number(count[0].$extras.total) !== new Set(input.identityIds).size)
+        throw new ApiError('identity_not_found', 404)
     }
     if (input.mailboxIds?.length) {
-      const count = await Mailbox.query().where('workspaceId', principal.workspaceId).whereIn('id', input.mailboxIds).count('* as total')
-      if (Number(count[0].$extras.total) !== new Set(input.mailboxIds).size) throw new ApiError('mailbox_not_found', 404)
+      const count = await Mailbox.query()
+        .where('workspaceId', principal.workspaceId)
+        .whereIn('id', input.mailboxIds)
+        .count('* as total')
+      if (Number(count[0].$extras.total) !== new Set(input.mailboxIds).size)
+        throw new ApiError('mailbox_not_found', 404)
     }
     const generated = generateApiToken('rn')
     const token = await ApiToken.create({

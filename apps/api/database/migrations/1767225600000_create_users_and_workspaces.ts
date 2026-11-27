@@ -28,9 +28,16 @@ export default class extends BaseSchema {
 
     this.schema.createTable('workspace_members', (t) => {
       t.uuid('id').primary().defaultTo(this.raw('gen_random_uuid()'))
-      t.uuid('workspace_id').notNullable().references('id').inTable('workspaces').onDelete('CASCADE')
+      t.uuid('workspace_id')
+        .notNullable()
+        .references('id')
+        .inTable('workspaces')
+        .onDelete('CASCADE')
       t.uuid('user_id').notNullable().references('id').inTable('users').onDelete('CASCADE')
-      t.enu('role', ['owner', 'admin', 'operator', 'viewer'], { useNative: true, enumName: 'workspace_role' }).notNullable()
+      t.enu('role', ['owner', 'admin', 'operator', 'viewer'], {
+        useNative: true,
+        enumName: 'workspace_role',
+      }).notNullable()
       t.timestamp('created_at', { useTz: true }).notNullable()
       t.timestamp('updated_at', { useTz: true }).notNullable()
       t.unique(['workspace_id', 'user_id'])

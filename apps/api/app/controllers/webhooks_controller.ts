@@ -33,7 +33,8 @@ async function buildRequest(ctx: HttpContext): Promise<WebhookRequest> {
     body = ctx.request.all()
     for (const [name, file] of Object.entries(ctx.request.allFiles())) {
       const f = Array.isArray(file) ? file[0] : file
-      if (f?.tmpPath) files[name] = await import('node:fs/promises').then((fs) => fs.readFile(f.tmpPath!))
+      if (f?.tmpPath)
+        files[name] = await import('node:fs/promises').then((fs) => fs.readFile(f.tmpPath!))
     }
     rawBody = Buffer.alloc(0)
   } else if (contentType.includes('json') || contentType.includes('x-www-form-urlencoded')) {
@@ -44,7 +45,8 @@ async function buildRequest(ctx: HttpContext): Promise<WebhookRequest> {
     body = null
   }
   const headers: Record<string, string | undefined> = {}
-  for (const [k, v] of Object.entries(ctx.request.headers())) headers[k.toLowerCase()] = Array.isArray(v) ? v.join(',') : v
+  for (const [k, v] of Object.entries(ctx.request.headers()))
+    headers[k.toLowerCase()] = Array.isArray(v) ? v.join(',') : v
   return { headers, rawBody, body, files, url: ctx.request.url(true) }
 }
 
@@ -78,8 +80,12 @@ export default class WebhooksController {
     const endpoint = await loadEndpoint(ctx, 'events')
     const connection = await ProviderConnection.findOrFail(endpoint.providerConnectionId)
     const provider = await instanceFor(connection as ProviderConnection & { kind: 'email' })
-    if (!provider.events) throw new ApiError('provider_no_events', 422, { provider: connection.name })
-    const events = await provider.events.parseDeliveryWebhook(await buildRequest(ctx), endpointSecret(endpoint))
+    if (!provider.events)
+      throw new ApiError('provider_no_events', 422, { provider: connection.name })
+    const events = await provider.events.parseDeliveryWebhook(
+      await buildRequest(ctx),
+      endpointSecret(endpoint)
+    )
     const applied = await deliveryEvents.record(connection, events)
     endpoint.lastReceivedAt = (await import('luxon')).DateTime.now()
     await endpoint.save()

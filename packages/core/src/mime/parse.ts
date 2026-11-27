@@ -144,6 +144,7 @@ export async function parseMime(raw: Buffer, limits: ParseLimits = DEFAULT_PARSE
 /** Removes path separators, control characters and leading dots from a filename. */
 export function sanitizeFilename(name: string): string {
   const cleaned = name
+    // eslint-disable-next-line no-control-regex -- strip control characters from filenames
     .replace(/[\u0000-\u001f\u007f]/g, '')
     .replace(/[\\/]/g, '_')
     .replace(/^\.+/, '')

@@ -13,10 +13,19 @@ import { ApiError } from '#services/api_error'
 import hash from '@adonisjs/core/services/hash'
 
 export async function presentSession(user: User) {
-  const memberships = await WorkspaceMember.query().where('userId', user.id).preload('workspace').orderBy('createdAt', 'asc')
+  const memberships = await WorkspaceMember.query()
+    .where('userId', user.id)
+    .preload('workspace')
+    .orderBy('createdAt', 'asc')
   return {
     user: { id: user.id, email: user.email, fullName: user.fullName, locale: user.locale },
-    workspaces: memberships.map((m) => ({ id: m.workspace.id, name: m.workspace.name, slug: m.workspace.slug, role: m.role, scopes: ROLE_SCOPES[m.role] })),
+    workspaces: memberships.map((m) => ({
+      id: m.workspace.id,
+      name: m.workspace.name,
+      slug: m.workspace.slug,
+      role: m.role,
+      scopes: ROLE_SCOPES[m.role],
+    })),
   }
 }
 
@@ -25,7 +34,10 @@ export default class AuthController {
   async status({ response }: HttpContext) {
     const count = await User.query().count('* as total')
     const hasUsers = Number(count[0].$extras.total) > 0
-    return response.ok({ needsSetup: !hasUsers, signupOpen: !hasUsers || env.get('SIGNUP_MODE', 'closed') === 'open' })
+    return response.ok({
+      needsSetup: !hasUsers,
+      signupOpen: !hasUsers || env.get('SIGNUP_MODE', 'closed') === 'open',
+    })
   }
 
   /** Creates an account and its workspace. The first account becomes owner; later ones require SIGNUP_MODE=open. */
@@ -37,17 +49,55 @@ export default class AuthController {
       await trx.rawQuery('LOCK TABLE users IN SHARE ROW EXCLUSIVE MODE')
       const existing = await User.query({ client: trx }).count('* as total')
       const isFirst = Number(existing[0].$extras.total) === 0
-      if (!isFirst && env.get('SIGNUP_MODE', 'closed') !== 'open') throw new ApiError('signup_closed', 403)
-      if (await User.query({ client: trx }).whereRaw('lower(email) = ?', [data.email.toLowerCase()]).first()) throw new ApiError('email_taken', 409)
-      const created = await User.create({ email: data.email.toLowerCase(), fullName: data.fullName ?? null, password: data.password, isActive: true, locale: 'en' }, { client: trx })
+      if (!isFirst && env.get('SIGNUP_MODE', 'closed') !== 'open')
+        throw new ApiError('signup_closed', 403)
+      if (
+        await User.query({ client: trx })
+          .whereRaw('lower(email) = ?', [data.email.toLowerCase()])
+          .first()
+      )
+        throw new ApiError('email_taken', 409)
+      const created = await User.create(
+        {
+          email: data.email.toLowerCase(),
+          fullName: data.fullName ?? null,
+          password: data.password,
+          isActive: true,
+          locale: 'en',
+        },
+        { client: trx }
+      )
       const name = data.workspaceName ?? 'My workspace'
-      const workspace = await Workspace.create({ name, slug: `${string.slug(name).toLowerCase().slice(0, 40) || 'workspace'}-${created.id.slice(0, 6)}`, settings: {} }, { client: trx })
-      await WorkspaceMember.create({ workspaceId: workspace.id, userId: created.id, role: 'owner' }, { client: trx })
+      const workspace = await Workspace.create(
+        {
+          name,
+          slug: `${string.slug(name).toLowerCase().slice(0, 40) || 'workspace'}-${created.id.slice(0, 6)}`,
+          settings: {},
+        },
+        { client: trx }
+      )
+      await WorkspaceMember.create(
+        { workspaceId: workspace.id, userId: created.id, role: 'owner' },
+        { client: trx }
+      )
       return created
     })
     await auth.use('web').login(user)
     const session = await presentSession(user)
-    await audit({ workspaceId: session.workspaces[0]?.id ?? null, action: 'auth.signup', principal: { type: 'user', id: user.id, workspaceId: '', scopes: new Set(), identityIds: null, mailboxIds: null }, actorLabel: user.email, ip: request.ip() })
+    await audit({
+      workspaceId: session.workspaces[0]?.id ?? null,
+      action: 'auth.signup',
+      principal: {
+        type: 'user',
+        id: user.id,
+        workspaceId: '',
+        scopes: new Set(),
+        identityIds: null,
+        mailboxIds: null,
+      },
+      actorLabel: user.email,
+      ip: request.ip(),
+    })
     return response.created(session)
   }
 
@@ -59,7 +109,21 @@ export default class AuthController {
     user.lastLoginAt = DateTime.now()
     await user.save()
     const session = await presentSession(user)
-    for (const w of session.workspaces) await audit({ workspaceId: w.id, action: 'auth.login', actorLabel: user.email, ip: request.ip(), principal: { type: 'user', id: user.id, workspaceId: w.id, scopes: new Set(), identityIds: null, mailboxIds: null } })
+    for (const w of session.workspaces)
+      await audit({
+        workspaceId: w.id,
+        action: 'auth.login',
+        actorLabel: user.email,
+        ip: request.ip(),
+        principal: {
+          type: 'user',
+          id: user.id,
+          workspaceId: w.id,
+          scopes: new Set(),
+          identityIds: null,
+          mailboxIds: null,
+        },
+      })
     return response.ok(session)
   }
 
@@ -77,7 +141,8 @@ export default class AuthController {
     await auth.use('web').authenticate()
     const user = auth.use('web').user!
     const data = await request.validateUsing(passwordChangeValidator)
-    if (!(await hash.use('argon').verify(user.password, data.currentPassword))) throw new ApiError('invalid_credentials', 400)
+    if (!(await hash.use('argon').verify(user.password, data.currentPassword)))
+      throw new ApiError('invalid_credentials', 400)
     user.password = data.newPassword
     await user.save()
     return response.noContent()

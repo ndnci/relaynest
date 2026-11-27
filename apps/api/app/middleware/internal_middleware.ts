@@ -8,7 +8,8 @@ import { ApiError } from '#services/api_error'
 export default class InternalMiddleware {
   async handle(ctx: HttpContext, next: NextFn) {
     const header = ctx.request.header('x-relaynest-internal-token') ?? ''
-    if (!header || !safeEqual(header, env.get('INTERNAL_API_TOKEN').release())) throw new ApiError('unauthenticated', 401)
+    if (!header || !safeEqual(header, env.get('INTERNAL_API_TOKEN').release()))
+      throw new ApiError('unauthenticated', 401)
     return next()
   }
 }

@@ -1,5 +1,11 @@
 import vine from '@vinejs/vine'
-import { IDENTITY_MODES, PROVIDER_KINDS, ROUTING_RULE_MATCH_TYPES, WORKSPACE_ROLES, SCOPES } from '@relaynest/shared'
+import {
+  IDENTITY_MODES,
+  PROVIDER_KINDS,
+  ROUTING_RULE_MATCH_TYPES,
+  WORKSPACE_ROLES,
+  SCOPES,
+} from '@relaynest/shared'
 
 export const uuid = () => vine.string().uuid()
 
@@ -15,7 +21,9 @@ export const loginValidator = vine.create({
   password: vine.string().maxLength(256),
 })
 
-export const workspaceValidator = vine.create({ name: vine.string().trim().minLength(2).maxLength(120) })
+export const workspaceValidator = vine.create({
+  name: vine.string().trim().minLength(2).maxLength(120),
+})
 
 export const workspaceSettingsValidator = vine.create({
   name: vine.string().trim().minLength(2).maxLength(120).optional(),
@@ -23,7 +31,12 @@ export const workspaceSettingsValidator = vine.create({
     .object({
       smtpGatewayHost: vine.string().trim().maxLength(253).nullable().optional(),
       smtpGatewayPort: vine.number().min(1).max(65535).nullable().optional(),
-      maxMessageBytes: vine.number().min(1024).max(150 * 1024 * 1024).nullable().optional(),
+      maxMessageBytes: vine
+        .number()
+        .min(1024)
+        .max(150 * 1024 * 1024)
+        .nullable()
+        .optional(),
       allowRemoteImagesByDefault: vine.boolean().optional(),
     })
     .optional(),
@@ -68,16 +81,26 @@ export const infrastructureValidator = vine.create({
   confirm: vine.boolean().optional(),
 })
 
-export const endpointSecretValidator = vine.create({ secret: vine.string().minLength(8).maxLength(512) })
+export const endpointSecretValidator = vine.create({
+  secret: vine.string().minLength(8).maxLength(512),
+})
 
-export const domainDiagnoseValidator = vine.create({ name: vine.string().trim().maxLength(253), count: vine.number().min(1).max(10).optional() })
+export const domainDiagnoseValidator = vine.create({
+  name: vine.string().trim().maxLength(253),
+  count: vine.number().min(1).max(10).optional(),
+})
 
 export const domainCreateValidator = vine.create({
   name: vine.string().trim().maxLength(253),
   emailProviderId: uuid().nullable().optional(),
   receivingProviderId: uuid().nullable().optional(),
   dnsProviderId: uuid().nullable().optional(),
-  mailFromSubdomain: vine.string().trim().regex(/^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/i).nullable().optional(),
+  mailFromSubdomain: vine
+    .string()
+    .trim()
+    .regex(/^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/i)
+    .nullable()
+    .optional(),
   receivingEnabled: vine.boolean(),
   acknowledgeExistingMx: vine.boolean().optional(),
 })
@@ -88,9 +111,14 @@ export const domainUpdateValidator = vine.create({
   catchAllMailboxId: uuid().nullable().optional(),
 })
 
-export const dnsApplyValidator = vine.create({ recordIds: vine.array(uuid()).minLength(1), confirm: vine.literal(true) })
+export const dnsApplyValidator = vine.create({
+  recordIds: vine.array(uuid()).minLength(1),
+  confirm: vine.literal(true),
+})
 
-export const inboundConfigureValidator = vine.create({ providerSecret: vine.string().minLength(8).maxLength(512).optional() })
+export const inboundConfigureValidator = vine.create({
+  providerSecret: vine.string().minLength(8).maxLength(512).optional(),
+})
 
 export const identityCreateValidator = vine.create({
   address: vine.string().trim().email().maxLength(254),
@@ -154,12 +182,20 @@ export const smtpCreateValidator = vine.create({
   rateLimitPerHour: vine.number().min(1).max(100000).optional(),
 })
 
-export const smtpTestValidator = vine.create({ password: vine.string().minLength(1).maxLength(512) })
+export const smtpTestValidator = vine.create({
+  password: vine.string().minLength(1).maxLength(512),
+})
 
 const addressList = () => vine.array(vine.string().trim().maxLength(320)).maxLength(100)
 const attachments = () =>
   vine
-    .array(vine.object({ filename: vine.string().trim().minLength(1).maxLength(255), contentType: vine.string().trim().maxLength(255).optional(), contentBase64: vine.string() }))
+    .array(
+      vine.object({
+        filename: vine.string().trim().minLength(1).maxLength(255),
+        contentType: vine.string().trim().maxLength(255).optional(),
+        contentBase64: vine.string(),
+      })
+    )
     .maxLength(20)
     .optional()
 
@@ -194,7 +230,10 @@ export const forwardValidator = vine.create({
   text: vine.string().maxLength(5_000_000).optional(),
 })
 
-export const messageUpdateValidator = vine.create({ isRead: vine.boolean().optional(), isArchived: vine.boolean().optional() })
+export const messageUpdateValidator = vine.create({
+  isRead: vine.boolean().optional(),
+  isArchived: vine.boolean().optional(),
+})
 
 export const tokenCreateValidator = vine.create({
   name: vine.string().trim().minLength(1).maxLength(120),
@@ -216,7 +255,11 @@ export const retentionValidator = vine.create({
 
 export const storageDefaultValidator = vine.create({ providerConnectionId: uuid().nullable() })
 
-export const smtpInternalAuthValidator = vine.create({ username: vine.string().maxLength(254), password: vine.string().maxLength(512), ip: vine.string().maxLength(64).optional() })
+export const smtpInternalAuthValidator = vine.create({
+  username: vine.string().maxLength(254),
+  password: vine.string().maxLength(512),
+  ip: vine.string().maxLength(64).optional(),
+})
 
 export const smtpInternalSubmitValidator = vine.create({
   credentialId: uuid(),

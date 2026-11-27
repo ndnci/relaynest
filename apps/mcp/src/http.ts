@@ -79,7 +79,7 @@ const server = createServer(async (req, res) => {
   }
 })
 
-server.listen(port, () => console.log(`[mcp] Streamable HTTP endpoint listening on :${port}/mcp (API ${apiUrl})`))
+server.listen(port, () => console.info(`[mcp] Streamable HTTP endpoint listening on :${port}/mcp (API ${apiUrl})`))
 const shutdown = () => server.close(() => process.exit(0))
 process.on('SIGTERM', shutdown)
 process.on('SIGINT', shutdown)

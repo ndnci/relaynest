@@ -4,7 +4,11 @@ export default class extends BaseSchema {
   async up() {
     this.schema.createTable('provider_connections', (t) => {
       t.uuid('id').primary().defaultTo(this.raw('gen_random_uuid()'))
-      t.uuid('workspace_id').notNullable().references('id').inTable('workspaces').onDelete('CASCADE')
+      t.uuid('workspace_id')
+        .notNullable()
+        .references('id')
+        .inTable('workspaces')
+        .onDelete('CASCADE')
       t.string('kind', 16).notNullable()
       t.string('provider_key', 40).notNullable()
       t.string('name', 120).notNullable()
@@ -24,7 +28,9 @@ export default class extends BaseSchema {
       t.check("kind in ('email','storage','dns','mailbox')")
     })
     // At most one default connection per kind and workspace.
-    this.schema.raw('CREATE UNIQUE INDEX provider_connections_default_unique ON provider_connections (workspace_id, kind) WHERE is_default')
+    this.schema.raw(
+      'CREATE UNIQUE INDEX provider_connections_default_unique ON provider_connections (workspace_id, kind) WHERE is_default'
+    )
   }
 
   async down() {

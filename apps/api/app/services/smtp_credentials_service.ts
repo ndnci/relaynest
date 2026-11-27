@@ -51,7 +51,10 @@ async function allowedSendersFor(identity: EmailIdentity): Promise<string[]> {
 }
 
 async function uniqueUsername(identity: EmailIdentity): Promise<string> {
-  const taken = await SmtpCredential.query().whereRaw('lower(username) = ?', [identity.address]).where({ type: 'gateway', status: 'active' }).first()
+  const taken = await SmtpCredential.query()
+    .whereRaw('lower(username) = ?', [identity.address])
+    .where({ type: 'gateway', status: 'active' })
+    .first()
   if (!taken) return identity.address
   const [local, domain] = identity.address.split('@')
   return `${local}.${randomString(6, 'abcdefghijkmnpqrstuvwxyz23456789')}@${domain}`
@@ -78,18 +81,30 @@ export class SmtpCredentialsService {
   }
 
   /** Provisions provider-native SMTP credentials scoped to the identity (e.g. SES IAM user). */
-  async createNative(identity: EmailIdentity, input: { name: string; providerConnectionId?: string }) {
+  async createNative(
+    identity: EmailIdentity,
+    input: { name: string; providerConnectionId?: string }
+  ) {
     if (!identity.canSend) throw new ApiError('identity_cannot_send', 422)
     const domain = await Domain.findOrFail(identity.domainId)
-    const connectionId = input.providerConnectionId ?? identity.sendingProviderId ?? domain.emailProviderId
-    const connection = connectionId ? await ProviderConnection.query().where({ id: connectionId, workspaceId: identity.workspaceId, kind: 'email' }).first() : null
+    const connectionId =
+      input.providerConnectionId ?? identity.sendingProviderId ?? domain.emailProviderId
+    const connection = connectionId
+      ? await ProviderConnection.query()
+          .where({ id: connectionId, workspaceId: identity.workspaceId, kind: 'email' })
+          .first()
+      : null
     if (!connection) throw new ApiError('provider_not_found', 404)
     const provider = await instanceFor(connection as ProviderConnection & { kind: 'email' })
     if (!provider.capabilities.supportsScopedSmtpCredentials || !provider.smtp) {
       throw new ApiError('provider_no_scoped_smtp', 422, { provider: connection.name })
     }
     const allowed = await allowedSendersFor(identity)
-    const result = await provider.smtp.provisionScopedCredential({ credentialName: `${identity.address.replace('@', '-at-')}-${randomString(4).toLowerCase()}`, allowedFromAddresses: allowed, identityDomain: domain.name })
+    const result = await provider.smtp.provisionScopedCredential({
+      credentialName: `${identity.address.replace('@', '-at-')}-${randomString(4).toLowerCase()}`,
+      allowedFromAddresses: allowed,
+      identityDomain: domain.name,
+    })
     const credential = await SmtpCredential.create({
       workspaceId: identity.workspaceId,
       identityId: identity.id,
@@ -117,7 +132,8 @@ export class SmtpCredentialsService {
     } else {
       const connection = await ProviderConnection.findOrFail(credential.providerConnectionId)
       const provider = await instanceFor(connection as ProviderConnection & { kind: 'email' })
-      if (!provider.smtp) throw new ApiError('provider_no_scoped_smtp', 422, { provider: connection.name })
+      if (!provider.smtp)
+        throw new ApiError('provider_no_scoped_smtp', 422, { provider: connection.name })
       const result = await provider.smtp.rotateScopedCredential(credential.externalRef!)
       credential.username = result.username
       password = result.password
@@ -143,8 +159,15 @@ export class SmtpCredentialsService {
    * Gateway authentication. Constant-time behaviour: a dummy hash is verified
    * when the username is unknown so timing does not reveal valid usernames.
    */
-  async authenticate(username: string, password: string, ip: string | null): Promise<SmtpAuthResult | null> {
-    const credential = await SmtpCredential.query().whereRaw('lower(username) = ?', [username.trim().toLowerCase()]).where({ type: 'gateway', status: 'active' }).first()
+  async authenticate(
+    username: string,
+    password: string,
+    ip: string | null
+  ): Promise<SmtpAuthResult | null> {
+    const credential = await SmtpCredential.query()
+      .whereRaw('lower(username) = ?', [username.trim().toLowerCase()])
+      .where({ type: 'gateway', status: 'active' })
+      .first()
     if (!credential?.passwordHash) {
       await hash.use('argon').verify(await DUMMY_HASH_PROMISE, password)
       return null
@@ -187,7 +210,13 @@ export class SmtpCredentialsService {
       await transport.verify()
       return { ok: true, latencyMs: Date.now() - started, host, port }
     } catch (error) {
-      return { ok: false, latencyMs: Date.now() - started, host, port, message: (error as Error).message }
+      return {
+        ok: false,
+        latencyMs: Date.now() - started,
+        host,
+        port,
+        message: (error as Error).message,
+      }
     } finally {
       transport.close()
     }

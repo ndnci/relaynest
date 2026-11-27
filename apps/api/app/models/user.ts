@@ -7,7 +7,10 @@ import { withAuthFinder } from '@adonisjs/auth/mixins/lucid'
 import { AppBaseModel } from './base_model.js'
 import WorkspaceMember from './workspace_member.js'
 
-const AuthFinder = withAuthFinder(() => hash.use('argon'), { uids: ['email'], passwordColumnName: 'password' })
+const AuthFinder = withAuthFinder(() => hash.use('argon'), {
+  uids: ['email'],
+  passwordColumnName: 'password',
+})
 
 export default class User extends compose(AppBaseModel, AuthFinder) {
   @column()

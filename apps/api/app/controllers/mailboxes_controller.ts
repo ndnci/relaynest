@@ -12,7 +12,12 @@ import { mailboxCreateValidator, mailboxUpdateValidator } from '#validators/comm
 
 export default class MailboxesController {
   async #find(ctx: HttpContext) {
-    const mailbox = await findInWorkspace(Mailbox, ctx.params.id, ctx.principal!.workspaceId, 'mailbox')
+    const mailbox = await findInWorkspace(
+      Mailbox,
+      ctx.params.id,
+      ctx.principal!.workspaceId,
+      'mailbox'
+    )
     if (!ctx.permissions.canAccessMailbox(mailbox.id)) throw ApiError.notFound('mailbox')
     return mailbox
   }
@@ -33,7 +38,12 @@ export default class MailboxesController {
     ctx.permissions.requireAdmin('mailboxes:write')
     const data = await ctx.request.validateUsing(mailboxCreateValidator)
     const mailbox = await mailboxes.create(ctx.principal!.workspaceId, data)
-    await auditFromContext(ctx, 'mailbox.create', { type: 'mailbox', id: mailbox.id }, { name: mailbox.name, backend: mailbox.backend })
+    await auditFromContext(
+      ctx,
+      'mailbox.create',
+      { type: 'mailbox', id: mailbox.id },
+      { name: mailbox.name, backend: mailbox.backend }
+    )
     return ctx.response.created(await presentMailbox(mailbox))
   }
 
@@ -41,7 +51,10 @@ export default class MailboxesController {
     ctx.permissions.requireAdmin('mailboxes:write')
     const mailbox = await this.#find(ctx)
     const data = await ctx.request.validateUsing(mailboxUpdateValidator)
-    mailbox.merge({ name: data.name ?? mailbox.name, description: data.description !== undefined ? data.description : mailbox.description })
+    mailbox.merge({
+      name: data.name ?? mailbox.name,
+      description: data.description !== undefined ? data.description : mailbox.description,
+    })
     await mailbox.save()
     await auditFromContext(ctx, 'mailbox.update', { type: 'mailbox', id: mailbox.id })
     return presentMailbox(mailbox)
@@ -52,7 +65,12 @@ export default class MailboxesController {
     const mailbox = await this.#find(ctx)
     if (ctx.request.input('deprovision') === 'true') await mailboxes.deprovision(mailbox)
     await mailbox.delete()
-    await auditFromContext(ctx, 'mailbox.delete', { type: 'mailbox', id: mailbox.id }, { name: mailbox.name })
+    await auditFromContext(
+      ctx,
+      'mailbox.delete',
+      { type: 'mailbox', id: mailbox.id },
+      { name: mailbox.name }
+    )
     return ctx.response.noContent()
   }
 
@@ -83,7 +101,12 @@ export default class MailboxesController {
   async sync(ctx: HttpContext) {
     ctx.permissions.requireAdmin('mailboxes:write')
     const mailbox = await this.#find(ctx)
-    const queued = await enqueue('maintenance', 'imap-sync', { mailboxId: mailbox.id }, { jobId: `imap-${mailbox.id}-${Date.now()}` })
+    const queued = await enqueue(
+      'maintenance',
+      'imap-sync',
+      { mailboxId: mailbox.id },
+      { jobId: `imap-${mailbox.id}-${Date.now()}` }
+    )
     if (!queued) return mailboxes.sync(mailbox)
     return { queued: true }
   }
@@ -92,18 +115,36 @@ export default class MailboxesController {
   async export(ctx: HttpContext) {
     ctx.permissions.require('messages:read')
     const mailbox = await this.#find(ctx)
-    const messages = await Message.query().where('mailboxId', mailbox.id).whereNull('deletedAt').whereNotNull('rawObjectId').orderBy('createdAt').limit(5000)
+    const messages = await Message.query()
+      .where('mailboxId', mailbox.id)
+      .whereNull('deletedAt')
+      .whereNotNull('rawObjectId')
+      .orderBy('createdAt')
+      .limit(5000)
     ctx.response.header('content-type', 'application/mbox')
-    ctx.response.header('content-disposition', `attachment; filename="${mailbox.name.replace(/[^\w.-]/g, '_')}.mbox"`)
+    ctx.response.header(
+      'content-disposition',
+      `attachment; filename="${mailbox.name.replace(/[^\w.-]/g, '_')}.mbox"`
+    )
     const chunks: Buffer[] = []
     for (const m of messages) {
       const object = await StorageObject.find(m.rawObjectId!)
       if (!object || object.deletedAt) continue
-      const raw = (await storage.read(object)).toString('latin1').replace(/\r\n/g, '\n').replace(/^(>*From )/gm, '>$1')
+      const raw = (await storage.read(object))
+        .toString('latin1')
+        .replace(/\r\n/g, '\n')
+        .replace(/^(>*From )/gm, '>$1')
       const date = (m.receivedAt ?? m.createdAt).toJSDate().toUTCString()
-      chunks.push(Buffer.from(`From ${m.fromAddress ?? 'MAILER-DAEMON'} ${date}\n${raw}\n\n`, 'latin1'))
+      chunks.push(
+        Buffer.from(`From ${m.fromAddress ?? 'MAILER-DAEMON'} ${date}\n${raw}\n\n`, 'latin1')
+      )
     }
-    await auditFromContext(ctx, 'mailbox.export', { type: 'mailbox', id: mailbox.id }, { count: chunks.length })
+    await auditFromContext(
+      ctx,
+      'mailbox.export',
+      { type: 'mailbox', id: mailbox.id },
+      { count: chunks.length }
+    )
     return ctx.response.send(Buffer.concat(chunks))
   }
 }

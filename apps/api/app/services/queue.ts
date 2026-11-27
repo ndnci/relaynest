@@ -33,7 +33,10 @@ const queues = new Map<QueueName, Queue>()
 export function getQueue(name: QueueName): Queue {
   let queue = queues.get(name)
   if (!queue) {
-    queue = new Queue(QUEUES[name], { connection: redisConnection(), defaultJobOptions: DEFAULT_JOB_OPTIONS })
+    queue = new Queue(QUEUES[name], {
+      connection: redisConnection(),
+      defaultJobOptions: DEFAULT_JOB_OPTIONS,
+    })
     queue.on('error', () => {
       // Connection errors are surfaced through health checks; durable state lives in PostgreSQL.
     })
@@ -47,7 +50,12 @@ export function getQueue(name: QueueName): Queue {
  * callers persist state in PostgreSQL first, and the maintenance sweeper
  * re-enqueues anything left pending.
  */
-export async function enqueue(name: QueueName, jobName: string, data: Record<string, unknown>, options: JobsOptions = {}): Promise<boolean> {
+export async function enqueue(
+  name: QueueName,
+  jobName: string,
+  data: Record<string, unknown>,
+  options: JobsOptions = {}
+): Promise<boolean> {
   try {
     await getQueue(name).add(jobName, data, options)
     return true

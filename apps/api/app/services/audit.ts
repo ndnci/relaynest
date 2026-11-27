@@ -31,7 +31,12 @@ export async function audit(input: AuditInput) {
 }
 
 /** Convenience wrapper using the request context. */
-export function auditFromContext(ctx: HttpContext, action: string, target?: { type: string; id: string }, metadata?: Record<string, unknown>) {
+export function auditFromContext(
+  ctx: HttpContext,
+  action: string,
+  target?: { type: string; id: string },
+  metadata?: Record<string, unknown>
+) {
   return audit({
     workspaceId: ctx.principal?.workspaceId ?? null,
     action,

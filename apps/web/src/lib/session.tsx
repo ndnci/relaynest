@@ -18,7 +18,7 @@ const SessionContext = createContext<SessionContextValue | null>(null)
 
 export function SessionProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient()
-  const [workspaceId, setWs] = useState<string | null>(null)
+  const [selected, setSelected] = useState<string | null>(null)
   const query = useQuery({
     queryKey: ['session'],
     queryFn: async () => {
@@ -33,15 +33,16 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   })
   const session = query.data ?? null
 
+  // The selected workspace: explicit choice, then the stored preference, then the first membership.
+  const workspaceId = useMemo(() => {
+    if (!session) return null
+    const preferred = selected ?? getWorkspaceId()
+    return (session.workspaces.find((w) => w.id === preferred) ?? session.workspaces[0])?.id ?? null
+  }, [session, selected])
+
   useEffect(() => {
-    if (!session) return
-    const stored = getWorkspaceId()
-    const valid = session.workspaces.find((w) => w.id === stored) ?? session.workspaces[0]
-    if (valid) {
-      setWorkspaceId(valid.id)
-      setWs(valid.id)
-    }
-  }, [session])
+    if (workspaceId) setWorkspaceId(workspaceId)
+  }, [workspaceId])
 
   const value = useMemo<SessionContextValue>(() => {
     const workspace = session?.workspaces.find((w) => w.id === workspaceId) ?? null
@@ -51,7 +52,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       loading: query.isLoading || (Boolean(session) && !workspace && session!.workspaces.length > 0),
       switchWorkspace(id) {
         setWorkspaceId(id)
-        setWs(id)
+        setSelected(id)
         void queryClient.invalidateQueries({ predicate: (q) => q.queryKey[0] !== 'session' })
       },
       can(scope) {

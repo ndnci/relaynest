@@ -1,7 +1,10 @@
 import env from '#start/env'
 import { defineConfig } from '@adonisjs/cors'
 
-const origins = (env.get('CORS_ORIGINS') ?? '').split(',').map((o) => o.trim()).filter(Boolean)
+const origins = (env.get('CORS_ORIGINS') ?? '')
+  .split(',')
+  .map((o) => o.trim())
+  .filter(Boolean)
 
 /**
  * Strict CORS: the web app talks to the API through its same-origin proxy, so

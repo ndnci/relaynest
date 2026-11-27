@@ -3,9 +3,15 @@ import messages, { presentSummary } from '#services/messages_service'
 import outbound from '#services/outbound_service'
 import Workspace from '#models/workspace'
 import { auditFromContext } from '#services/audit'
-import { forwardValidator, messageUpdateValidator, replyValidator, sendValidator } from '#validators/common'
+import {
+  forwardValidator,
+  messageUpdateValidator,
+  replyValidator,
+  sendValidator,
+} from '#validators/common'
 
-const bool = (v: unknown) => (v === undefined || v === null || v === '' ? undefined : v === true || v === 'true' || v === '1')
+const bool = (v: unknown) =>
+  v === undefined || v === null || v === '' ? undefined : v === true || v === 'true' || v === '1'
 
 export default class MessagesController {
   async index(ctx: HttpContext) {
@@ -29,8 +35,14 @@ export default class MessagesController {
 
   async show(ctx: HttpContext) {
     const workspace = await Workspace.findOrFail(ctx.principal!.workspaceId)
-    const allowRemoteImages = bool(ctx.request.input('remoteImages')) ?? workspace.settings.allowRemoteImagesByDefault ?? false
-    return messages.detail(ctx.principal!, ctx.params.id, { allowRemoteImages, attachmentUrl: (id) => `/api/v1/attachments/${id}/download?inline=1` })
+    const allowRemoteImages =
+      bool(ctx.request.input('remoteImages')) ??
+      workspace.settings.allowRemoteImagesByDefault ??
+      false
+    return messages.detail(ctx.principal!, ctx.params.id, {
+      allowRemoteImages,
+      attachmentUrl: (id) => `/api/v1/attachments/${id}/download?inline=1`,
+    })
   }
 
   async raw(ctx: HttpContext) {
@@ -58,8 +70,16 @@ export default class MessagesController {
 
   async send(ctx: HttpContext) {
     const data = await ctx.request.validateUsing(sendValidator)
-    const message = await outbound.send(ctx.principal!, { ...data, idempotencyKey: ctx.request.header('idempotency-key') ?? null })
-    await auditFromContext(ctx, 'message.send', { type: 'message', id: message.id }, { recipients: data.to.length + (data.cc?.length ?? 0) + (data.bcc?.length ?? 0) })
+    const message = await outbound.send(ctx.principal!, {
+      ...data,
+      idempotencyKey: ctx.request.header('idempotency-key') ?? null,
+    })
+    await auditFromContext(
+      ctx,
+      'message.send',
+      { type: 'message', id: message.id },
+      { recipients: data.to.length + (data.cc?.length ?? 0) + (data.bcc?.length ?? 0) }
+    )
     return ctx.response.accepted(presentSummary(message))
   }
 
@@ -67,7 +87,12 @@ export default class MessagesController {
     const original = await messages.findAuthorized(ctx.principal!, ctx.params.id)
     const data = await ctx.request.validateUsing(replyValidator)
     const message = await outbound.reply(ctx.principal!, original, data)
-    await auditFromContext(ctx, 'message.reply', { type: 'message', id: message.id }, { inReplyTo: original.id })
+    await auditFromContext(
+      ctx,
+      'message.reply',
+      { type: 'message', id: message.id },
+      { inReplyTo: original.id }
+    )
     return ctx.response.accepted(presentSummary(message))
   }
 
@@ -75,16 +100,28 @@ export default class MessagesController {
     const original = await messages.findAuthorized(ctx.principal!, ctx.params.id)
     const data = await ctx.request.validateUsing(forwardValidator)
     const message = await outbound.forward(ctx.principal!, original, data)
-    await auditFromContext(ctx, 'message.forward', { type: 'message', id: message.id }, { original: original.id })
+    await auditFromContext(
+      ctx,
+      'message.forward',
+      { type: 'message', id: message.id },
+      { original: original.id }
+    )
     return ctx.response.accepted(presentSummary(message))
   }
 
   /** Authorized attachment download; inline only for safe image types. */
   async attachment(ctx: HttpContext) {
     const { attachment, body } = await messages.attachment(ctx.principal!, ctx.params.id)
-    const safeInline = ctx.request.input('inline') && /^image\/(png|jpe?g|gif|webp)$/i.test(attachment.contentType)
-    ctx.response.header('content-type', safeInline ? attachment.contentType : 'application/octet-stream')
-    ctx.response.header('content-disposition', `${safeInline ? 'inline' : 'attachment'}; filename*=UTF-8''${encodeURIComponent(attachment.filename)}`)
+    const safeInline =
+      ctx.request.input('inline') && /^image\/(png|jpe?g|gif|webp)$/i.test(attachment.contentType)
+    ctx.response.header(
+      'content-type',
+      safeInline ? attachment.contentType : 'application/octet-stream'
+    )
+    ctx.response.header(
+      'content-disposition',
+      `${safeInline ? 'inline' : 'attachment'}; filename*=UTF-8''${encodeURIComponent(attachment.filename)}`
+    )
     ctx.response.header('x-content-type-options', 'nosniff')
     ctx.response.header('content-security-policy', "default-src 'none'; sandbox")
     ctx.response.header('cache-control', 'private, max-age=300')
