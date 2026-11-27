@@ -544,7 +544,9 @@
     "revokeTitle": "Revoke credentials?",
     "revokeText": "Clients using these credentials will be rejected.",
     "revokeNativeText": "The provider-side user and keys (e.g. IAM user) are deleted. Clients using them will be rejected.",
-    "revoked": "Credentials revoked"
+    "revoked": "Credentials revoked",
+    "nativeShort": "Native",
+    "gatewayShort": "Gateway"
   },
   "providers": {
     "title": "Providers",

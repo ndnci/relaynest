@@ -115,7 +115,7 @@ export default function SmtpPage() {
                   {res.credentials.map((c) => (
                     <Table.Tr key={c.id}>
                       <Table.Td><Text size="sm" fw={600}>{address(c.identityId)}</Text><Text size="xs" c="dimmed">{c.name}</Text></Table.Td>
-                      <Table.Td><Badge color={c.type === 'native' ? 'grape' : 'nest'}>{c.type === 'native' ? t('native') : t('gateway')}</Badge></Table.Td>
+                      <Table.Td><Badge color={c.type === 'native' ? 'grape' : 'nest'}>{c.type === 'native' ? t('nativeShort') : t('gatewayShort')}</Badge></Table.Td>
                       <Table.Td><Text size="sm" className="rn-mono">{c.username}</Text></Table.Td>
                       <Table.Td><Text size="sm" className="rn-mono">{c.endpoint.host}:{c.endpoint.port}</Text><Text size="xs" c="dimmed">{(c.endpoint.security ?? '').toUpperCase()}</Text></Table.Td>
                       <Table.Td><StatusBadge status={c.status} /></Table.Td>
