@@ -32,3 +32,11 @@ describe('MCP tool catalogue', () => {
     for (const t of admin) expect(['identities:write', 'mailboxes:write', 'smtp:manage']).toContain(t.scope)
   })
 })
+
+import { MCP_TOOLS } from '@relaynest/shared'
+
+describe('shared MCP catalogue', () => {
+  it('matches the server implementation (names and scopes)', () => {
+    expect(TOOLS.map((t) => [t.name, t.scope]).sort()).toEqual(MCP_TOOLS.map((t) => [t.name, t.scope]).sort())
+  })
+})

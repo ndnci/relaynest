@@ -1,0 +1,33 @@
+import type { Scope } from './scopes.js'
+
+/** MCP tools exposed by Relaynest and the scope each one requires. */
+export const MCP_TOOLS: ReadonlyArray<{ name: string; scope: Scope; group: 'domains' | 'identities' | 'messages' | 'sending' | 'providers' | 'administration' }> = [
+  { name: 'list_domains', scope: 'domains:read', group: 'domains' },
+  { name: 'get_domain', scope: 'domains:read', group: 'domains' },
+  { name: 'check_domain_dns', scope: 'domains:read', group: 'domains' },
+  { name: 'get_domain_dns_records', scope: 'domains:read', group: 'domains' },
+  { name: 'get_domain_status', scope: 'domains:read', group: 'domains' },
+  { name: 'list_email_identities', scope: 'identities:read', group: 'identities' },
+  { name: 'get_email_identity', scope: 'identities:read', group: 'identities' },
+  { name: 'list_mailboxes', scope: 'mailboxes:read', group: 'identities' },
+  { name: 'list_emails', scope: 'messages:read', group: 'messages' },
+  { name: 'search_emails', scope: 'messages:read', group: 'messages' },
+  { name: 'read_email', scope: 'messages:read', group: 'messages' },
+  { name: 'get_email_thread', scope: 'messages:read', group: 'messages' },
+  { name: 'download_attachment', scope: 'attachments:read', group: 'messages' },
+  { name: 'mark_email_as_read', scope: 'messages:write', group: 'messages' },
+  { name: 'archive_email', scope: 'messages:write', group: 'messages' },
+  { name: 'delete_email', scope: 'messages:write', group: 'messages' },
+  { name: 'send_email', scope: 'messages:send', group: 'sending' },
+  { name: 'reply_email', scope: 'messages:send', group: 'sending' },
+  { name: 'forward_email', scope: 'messages:send', group: 'sending' },
+  { name: 'list_providers', scope: 'providers:read', group: 'providers' },
+  { name: 'get_provider_status', scope: 'providers:read', group: 'providers' },
+  { name: 'check_provider_connection', scope: 'providers:read', group: 'providers' },
+  { name: 'create_email_identity', scope: 'identities:write', group: 'administration' },
+  { name: 'create_alias', scope: 'identities:write', group: 'administration' },
+  { name: 'create_mailbox', scope: 'mailboxes:write', group: 'administration' },
+  { name: 'get_smtp_credentials', scope: 'smtp:read', group: 'administration' },
+  { name: 'rotate_smtp_credentials', scope: 'smtp:manage', group: 'administration' },
+  { name: 'revoke_smtp_credentials', scope: 'smtp:manage', group: 'administration' },
+]

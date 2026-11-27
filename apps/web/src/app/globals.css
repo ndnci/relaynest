@@ -1,0 +1,32 @@
+@layer theme, base, mantine, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/preflight.css' layer(base);
+@import 'tailwindcss/utilities.css' layer(utilities);
+@import '@mantine/core/styles.layer.css';
+@import '@mantine/notifications/styles.layer.css';
+@import '@mantine/dates/styles.layer.css';
+@import '@mantine/charts/styles.layer.css';
+
+@custom-variant dark (&:where([data-mantine-color-scheme='dark'], [data-mantine-color-scheme='dark'] *));
+
+html,
+body {
+  height: 100%;
+}
+
+.rn-mono {
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 0.82rem;
+  word-break: break-all;
+}
+
+.rn-mail-html {
+  overflow-wrap: anywhere;
+}
+.rn-mail-html img {
+  max-width: 100%;
+  height: auto;
+}
+.rn-mail-html table {
+  max-width: 100%;
+}
