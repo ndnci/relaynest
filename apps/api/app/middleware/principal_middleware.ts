@@ -3,6 +3,7 @@ import type { NextFn } from '@adonisjs/core/types/http'
 import { PermissionEvaluator } from '@relaynest/core'
 import { membershipFor, principalForMember, principalForToken, verifyBearerToken } from '#services/principal_service'
 import { ApiError } from '#services/api_error'
+import { audit } from '#services/audit'
 
 /**
  * Resolves the request principal from a bearer API/MCP token or the session
@@ -17,6 +18,11 @@ export default class PrincipalMiddleware {
       if (!token) throw new ApiError('unauthenticated', 401)
       ctx.principal = principalForToken(token)
       ctx.actorLabel = `token:${token.name}`
+      const tool = ctx.request.header('x-relaynest-mcp-tool')
+      if (tool && /^[a-z_]{1,64}$/.test(tool)) {
+        ctx.actorLabel = `mcp:${token.name}`
+        await audit({ workspaceId: token.workspaceId, action: 'mcp.tool_call', targetType: 'mcp_tool', targetId: tool, principal: ctx.principal, actorLabel: ctx.actorLabel, ip: ctx.request.ip(), requestId: ctx.request.id() ?? null, metadata: { method: ctx.request.method(), path: ctx.request.url() } })
+      }
     } else if (await ctx.auth.use('web').check()) {
       const user = ctx.auth.use('web').user!
       if (!user.isActive) throw new ApiError('account_disabled', 403)
