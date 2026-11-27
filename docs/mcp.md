@@ -71,7 +71,7 @@ once with `pnpm --filter @relaynest/mcp build`.
     "relaynest": {
       "command": "docker",
       "args": ["run", "-i", "--rm", "-e", "RELAYNEST_API_URL", "-e", "RELAYNEST_API_TOKEN",
-               "ghcr.io/relaynest/relaynest-mcp:latest", "node", "dist/stdio.js"],
+               "ghcr.io/ndnci/relaynest-mcp:latest", "node", "dist/stdio.js"],
       "env": { "RELAYNEST_API_URL": "https://relaynest.example.com", "RELAYNEST_API_TOKEN": "rn_..." }
     }
   }

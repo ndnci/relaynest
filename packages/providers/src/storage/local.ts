@@ -130,7 +130,7 @@ export const localStorageDefinition: ProviderDefinition<LocalConfig, StorageProv
   kind: 'storage',
   displayName: 'Local filesystem',
   maturity: 'stable',
-  docsUrl: 'https://github.com/relaynest/relaynest/blob/main/docs/storage.md#local-filesystem',
+  docsUrl: 'https://github.com/ndnci/relaynest/blob/main/docs/storage.md#local-filesystem',
   description: 'Stores raw messages and attachments on the server disk (persistent Docker volume), with SHA-256 checksums and metadata.',
   limitations: [
     'Data depends entirely on this server disk, its backups and the Relaynest infrastructure.',

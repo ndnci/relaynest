@@ -21,7 +21,7 @@ export const genericImapDefinition: ProviderDefinition<Cfg, MailboxProvider> = {
   kind: 'mailbox',
   displayName: 'Generic IMAP mailbox',
   maturity: 'stable',
-  docsUrl: 'https://github.com/relaynest/relaynest/blob/main/docs/imap.md',
+  docsUrl: 'https://github.com/ndnci/relaynest/blob/main/docs/imap.md',
   description: 'Connect an existing external IMAP mailbox and import its messages into a Relaynest mailbox.',
   limitations: [
     'Relaynest cannot create mailboxes or aliases on a generic IMAP server; it only reads (syncs) an existing account.',

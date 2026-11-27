@@ -26,7 +26,7 @@ export const genericSmtpDefinition: ProviderDefinition<SmtpConfig, EmailProvider
   kind: 'email',
   displayName: 'Generic SMTP',
   maturity: 'stable',
-  docsUrl: 'https://github.com/relaynest/relaynest/blob/main/docs/smtp.md',
+  docsUrl: 'https://github.com/ndnci/relaynest/blob/main/docs/smtp.md',
   description: 'Send through any standard SMTP server (STARTTLS, implicit TLS or plain) with optional sender domain restrictions.',
   limitations: [
     'Sending only: SMTP is not a receiving mechanism. Configure an inbound provider or the generic webhook to receive mail.',

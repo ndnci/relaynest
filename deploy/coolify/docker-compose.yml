@@ -30,7 +30,7 @@ services:
       retries: 20
 
   secrets:
-    image: ghcr.io/relaynest/relaynest-api:${RELAYNEST_VERSION:-latest}
+    image: ghcr.io/ndnci/relaynest-api:${RELAYNEST_VERSION:-latest}
     command: ["node", "ace.js", "relaynest:secrets"]
     user: root
     restart: "no"
@@ -39,7 +39,7 @@ services:
     exclude_from_hc: true
 
   api:
-    image: ghcr.io/relaynest/relaynest-api:${RELAYNEST_VERSION:-latest}
+    image: ghcr.io/ndnci/relaynest-api:${RELAYNEST_VERSION:-latest}
     environment: &env
       NODE_ENV: production
       APP_URL: http://api:3333
@@ -71,7 +71,7 @@ services:
       redis: { condition: service_healthy }
 
   worker:
-    image: ghcr.io/relaynest/relaynest-api:${RELAYNEST_VERSION:-latest}
+    image: ghcr.io/ndnci/relaynest-api:${RELAYNEST_VERSION:-latest}
     command: ["node", "ace.js", "relaynest:worker"]
     environment:
       <<: *env
@@ -87,7 +87,7 @@ services:
       api: { condition: service_healthy }
 
   web:
-    image: ghcr.io/relaynest/relaynest-web:${RELAYNEST_VERSION:-latest}
+    image: ghcr.io/ndnci/relaynest-web:${RELAYNEST_VERSION:-latest}
     environment:
       SERVICE_FQDN_WEB_3000: ${SERVICE_FQDN_WEB_3000}
       API_INTERNAL_URL: http://api:3333
@@ -95,7 +95,7 @@ services:
       api: { condition: service_healthy }
 
   mcp:
-    image: ghcr.io/relaynest/relaynest-mcp:${RELAYNEST_VERSION:-latest}
+    image: ghcr.io/ndnci/relaynest-mcp:${RELAYNEST_VERSION:-latest}
     environment:
       SERVICE_FQDN_MCP_3100: ${SERVICE_FQDN_MCP_3100}
       API_INTERNAL_URL: http://api:3333
@@ -103,7 +103,7 @@ services:
       api: { condition: service_healthy }
 
   smtp-gateway:
-    image: ghcr.io/relaynest/relaynest-smtp-gateway:${RELAYNEST_VERSION:-latest}
+    image: ghcr.io/ndnci/relaynest-smtp-gateway:${RELAYNEST_VERSION:-latest}
     environment:
       API_INTERNAL_URL: http://api:3333
       SMTP_HOSTNAME: ${SMTP_GATEWAY_PUBLIC_HOST:-localhost}

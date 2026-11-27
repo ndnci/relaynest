@@ -11,7 +11,7 @@ export const manualDnsDefinition: ProviderDefinition<Cfg, DnsProvider> = {
   kind: 'dns',
   displayName: 'Manual DNS',
   maturity: 'stable',
-  docsUrl: 'https://github.com/relaynest/relaynest/blob/main/docs/dns.md',
+  docsUrl: 'https://github.com/ndnci/relaynest/blob/main/docs/dns.md',
   description: 'You publish records yourself at any DNS host; Relaynest reads public DNS to verify them.',
   limitations: ['Relaynest cannot create or change records; it only shows the exact records to publish and checks propagation.'],
   configFields: [{ key: 'resolvers', type: 'string', required: false, default: '1.1.1.1,8.8.8.8' }],

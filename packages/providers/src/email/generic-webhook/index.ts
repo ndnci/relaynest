@@ -12,7 +12,7 @@ export const genericWebhookDefinition: ProviderDefinition<z.infer<typeof schema>
   kind: 'email',
   displayName: 'Generic inbound webhook',
   maturity: 'stable',
-  docsUrl: 'https://github.com/relaynest/relaynest/blob/main/docs/providers.md#generic-inbound-webhook',
+  docsUrl: 'https://github.com/ndnci/relaynest/blob/main/docs/providers.md#generic-inbound-webhook',
   description: 'Receive raw MIME messages from any MTA, script or service through an HMAC-signed HTTP endpoint.',
   limitations: [
     'Receiving only: this connector cannot send email.',

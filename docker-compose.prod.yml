@@ -70,7 +70,7 @@ services:
 
   # One-shot: generates the master encryption key, app key and internal token (never overwritten).
   secrets:
-    image: ${RELAYNEST_IMAGE_REGISTRY:-ghcr.io/relaynest}/relaynest-api:${RELAYNEST_VERSION:-latest}
+    image: ${RELAYNEST_IMAGE_REGISTRY:-ghcr.io/ndnci}/relaynest-api:${RELAYNEST_VERSION:-latest}
     command: ["node", "ace.js", "relaynest:secrets"]
     user: root
     restart: "no"
@@ -79,7 +79,7 @@ services:
     networks: [internal]
 
   api:
-    image: ${RELAYNEST_IMAGE_REGISTRY:-ghcr.io/relaynest}/relaynest-api:${RELAYNEST_VERSION:-latest}
+    image: ${RELAYNEST_IMAGE_REGISTRY:-ghcr.io/ndnci}/relaynest-api:${RELAYNEST_VERSION:-latest}
     restart: unless-stopped
     environment:
       <<: *api-env
@@ -94,7 +94,7 @@ services:
     networks: [internal]
 
   worker:
-    image: ${RELAYNEST_IMAGE_REGISTRY:-ghcr.io/relaynest}/relaynest-api:${RELAYNEST_VERSION:-latest}
+    image: ${RELAYNEST_IMAGE_REGISTRY:-ghcr.io/ndnci}/relaynest-api:${RELAYNEST_VERSION:-latest}
     restart: unless-stopped
     command: ["node", "ace.js", "relaynest:worker"]
     environment: *api-env
@@ -112,7 +112,7 @@ services:
     networks: [internal]
 
   web:
-    image: ${RELAYNEST_IMAGE_REGISTRY:-ghcr.io/relaynest}/relaynest-web:${RELAYNEST_VERSION:-latest}
+    image: ${RELAYNEST_IMAGE_REGISTRY:-ghcr.io/ndnci}/relaynest-web:${RELAYNEST_VERSION:-latest}
     restart: unless-stopped
     environment:
       API_INTERNAL_URL: http://api:3333
@@ -123,7 +123,7 @@ services:
     networks: [internal, public]
 
   mcp:
-    image: ${RELAYNEST_IMAGE_REGISTRY:-ghcr.io/relaynest}/relaynest-mcp:${RELAYNEST_VERSION:-latest}
+    image: ${RELAYNEST_IMAGE_REGISTRY:-ghcr.io/ndnci}/relaynest-mcp:${RELAYNEST_VERSION:-latest}
     restart: unless-stopped
     environment:
       API_INTERNAL_URL: http://api:3333
@@ -135,7 +135,7 @@ services:
     networks: [internal, public]
 
   smtp-gateway:
-    image: ${RELAYNEST_IMAGE_REGISTRY:-ghcr.io/relaynest}/relaynest-smtp-gateway:${RELAYNEST_VERSION:-latest}
+    image: ${RELAYNEST_IMAGE_REGISTRY:-ghcr.io/ndnci}/relaynest-smtp-gateway:${RELAYNEST_VERSION:-latest}
     restart: unless-stopped
     environment:
       API_INTERNAL_URL: http://api:3333

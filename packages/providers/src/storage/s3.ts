@@ -219,7 +219,7 @@ export const s3CompatibleStorageDefinition: ProviderDefinition<z.infer<typeof co
   kind: 'storage',
   displayName: 'S3-compatible storage',
   maturity: 'stable',
-  docsUrl: 'https://github.com/relaynest/relaynest/blob/main/docs/storage.md#s3-compatible',
+  docsUrl: 'https://github.com/ndnci/relaynest/blob/main/docs/storage.md#s3-compatible',
   description: 'Any S3-compatible service: MinIO, Backblaze B2, Wasabi, DigitalOcean Spaces, Scaleway, OVHcloud and more.',
   limitations: ['Server-side encryption and checksum support vary by vendor.'],
   configFields: [

@@ -52,16 +52,26 @@ decide (local disk, Amazon S3, Cloudflare R2, any S3-compatible service).
 ## Quick start
 
 ```bash
-git clone https://github.com/relaynest/relaynest.git && cd relaynest
-docker compose up --build
+git clone https://github.com/ndnci/relaynest.git && cd relaynest
+make up        # or: docker compose up --build
 ```
 
-Open <http://localhost:3000> and create the first account (it becomes the workspace owner).
+Open <http://relaynest.localhost> and create the first account (it becomes the workspace owner).
 Instance secrets (master key, app key, internal token) are generated on first start into the
 `secrets` volume — **back it up** (see [Backup & recovery](docs/backup-recovery.md)).
 
-Local services started by `docker compose up`: web `:3000`, MCP `:3100`, SMTP gateway `:587/:465`,
-Mailpit `127.0.0.1:8025` (development only, catches mail sent to `mailpit:1025`).
+Local URLs (`*.localhost` always resolves to your machine, no hosts file needed):
+
+| Service | URL |
+| --- | --- |
+| Web app | <http://relaynest.localhost> (also <http://localhost:3000>) |
+| MCP | <http://mcp.relaynest.localhost/mcp> (also `:3100`) |
+| Mailpit (development only, catches mail sent to `mailpit:1025`) | <http://mail.relaynest.localhost> |
+| SMTP gateway | `localhost:587` / `:465` |
+
+Port 80 already taken? Set `PROXY_PORT` in `.env`. Other port conflicts (`5432`, `6379`, `587`…)
+are configurable there too. Run `make` to list every shortcut (`make down`, `make logs s=api`,
+`make ps`, tests, backups…).
 
 ### Install from published images (VPS, Coolify…)
 
@@ -69,14 +79,14 @@ Images are published to GitHub Container Registry on every release:
 
 | Image | Purpose |
 | --- | --- |
-| `ghcr.io/relaynest/relaynest-api` | API (and background worker with `node ace.js relaynest:worker`) |
-| `ghcr.io/relaynest/relaynest-web` | Web interface |
-| `ghcr.io/relaynest/relaynest-mcp` | MCP server (Streamable HTTP, or STDIO with `node dist/stdio.js`) |
-| `ghcr.io/relaynest/relaynest-smtp-gateway` | SMTP submission gateway |
+| `ghcr.io/ndnci/relaynest-api` | API (and background worker with `node ace.js relaynest:worker`) |
+| `ghcr.io/ndnci/relaynest-web` | Web interface |
+| `ghcr.io/ndnci/relaynest-mcp` | MCP server (Streamable HTTP, or STDIO with `node dist/stdio.js`) |
+| `ghcr.io/ndnci/relaynest-smtp-gateway` | SMTP submission gateway |
 
 ```bash
-curl -O https://raw.githubusercontent.com/relaynest/relaynest/main/docker-compose.prod.yml
-curl -o .env https://raw.githubusercontent.com/relaynest/relaynest/main/.env.example
+curl -O https://raw.githubusercontent.com/ndnci/relaynest/main/docker-compose.prod.yml
+curl -o .env https://raw.githubusercontent.com/ndnci/relaynest/main/.env.example
 # edit .env: PUBLIC_URL, POSTGRES_PASSWORD, SMTP_GATEWAY_PUBLIC_HOST…
 docker compose -f docker-compose.prod.yml up -d
 ```
