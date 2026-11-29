@@ -19,3 +19,4 @@ tmp/
 playwright-report/
 test-results/
 backups/
+.claude/settings.local.json
