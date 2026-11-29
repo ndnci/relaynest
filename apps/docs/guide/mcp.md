@@ -14,7 +14,7 @@ any API client. Only the tools allowed by the token's scopes are listed.
 
 ## Tokens
 
-**MCP → New token**: name, preset (read-only, send-only, mail agent, monitoring, administrator) or
+<UiPath :items="['MCP','New token']" />: name, preset (read-only, send-only, mail agent, monitoring, administrator) or
 custom scopes, optional restriction to identities and mailboxes, expiry. The token (`rn_…`) is shown
 once; only its SHA-256 hash is stored. Tokens can be revoked at any time; *Last used* and the
 *Audit events* tab show activity.

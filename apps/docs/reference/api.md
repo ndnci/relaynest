@@ -7,7 +7,7 @@ Both are served through the web app (`https://relaynest.example.com/api/...`).
 
 ## Authentication
 
-* **Bearer tokens** — create an *API* token in *MCP → New token* (kind "REST API client") and send
+* **Bearer tokens** — create an *API* token in <UiPath :items="['MCP','New token']" /> (kind "REST API client") and send
   `Authorization: Bearer rn_…`. Tokens carry scopes and optional identity/mailbox restrictions.
 * **Browser sessions** — HttpOnly session cookie plus the `X-XSRF-TOKEN` header (value of the
   `XSRF-TOKEN` cookie) on mutating requests. `X-Workspace-Id` selects the workspace.

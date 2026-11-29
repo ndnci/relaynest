@@ -87,12 +87,12 @@ send-only, agent, monitoring, admin) are offered when creating tokens.
    retries. SES messages stay in the S3 ingress bucket until processed.
 3. **Processing (worker).** The event is claimed atomically, the raw message is fetched if needed
    (SES S3, Resend download URL, Brevo attachments), stored in final storage, parsed with
-   `mailparser` (size, header and attachment limits), routed (identity → alias → rules → catch-all;
+   `mailparser` (size, header and attachment limits), routed (identity, then alias, then routing rules, then catch-all;
    unknown recipients rejected), and messages/attachments/threads are created in one transaction.
 4. **Release.** Only after the transaction commits is the provider-side copy released (SES ingress
    object deletion when configured).
 5. **Retries.** Failures use exponential backoff with jitter; after 12 attempts the event becomes a
-   dead letter, visible and retryable in *Settings → Incoming events*. A sweeper re-enqueues events
+   dead letter, visible and retryable in <UiPath :items="['Settings','Incoming events']" />. A sweeper re-enqueues events
    left pending (for example while Redis was down).
 
 ## Outbound pipeline
@@ -100,7 +100,7 @@ send-only, agent, monitoring, admin) are offered when creating tokens.
 1. The API validates the sender against the principal (`messages:send` + identity access), builds
    a complete RFC 5322 message, stores the raw message and attachments, creates the message with
    status `queued` (or `scheduled`) and enqueues a delivery job. `Idempotency-Key` is honoured.
-2. The worker delivers through the identity's provider (identity override → domain provider →
+2. The worker delivers through the identity's provider (identity override, then domain provider, then
    workspace default). Acceptance sets `sent`; `delivered`, `bounced`, `complained`, `deferred`
    only come from provider events. Retryable errors back off; permanent errors set `failed`/`rejected`.
 3. Delivery events (SES via SNS/SQS, others via signed webhooks) are deduplicated and applied per
@@ -119,7 +119,7 @@ health check and the *System health* page.
 
 ## Security architecture
 
-See [SECURITY.md](../SECURITY.md). Key points: Argon2id password hashing; AES-256-GCM envelope
+See [SECURITY.md](https://github.com/ndnci/relaynest/blob/main/SECURITY.md). Key points: Argon2id password hashing; AES-256-GCM envelope
 encryption of every provider secret and webhook secret with a per-secret data key and an
 environment master key (rotation supported); provider secrets never leave the API; session cookies
 with CSRF (shield XSRF) for the browser; scoped bearer tokens for API/MCP; SSRF guard on every

@@ -4,19 +4,31 @@ Relaynest separates four kinds of providers. Each connection is configured in **
 with a live health check, and shows its declared capabilities and limitations. Secrets are encrypted
 at rest and never returned to the browser.
 
+<div class="rn-provider-grid">
+
+| Kind | Providers |
+| --- | --- |
+| <Icon name="mail" /> Email | <ProviderLogo id="aws-ses" name="Amazon SES" /> <ProviderLogo id="resend" name="Resend" /> <ProviderLogo id="mailgun" name="Mailgun" /> <ProviderLogo id="postmark" name="Postmark" /> <ProviderLogo id="brevo" name="Brevo" /> <ProviderLogo id="cloudflare" name="Cloudflare" /> <ProviderLogo id="generic-smtp" name="Any SMTP server" /> <ProviderLogo id="generic-webhook" name="Inbound webhook" /> |
+| <Icon name="world" /> DNS | <ProviderLogo id="cloudflare" name="Cloudflare" /> <ProviderLogo id="route53" name="Route 53" /> <ProviderLogo id="ovh" name="OVHcloud" /> <ProviderLogo id="manual" name="Manual" /> |
+| <Icon name="inbox" /> Mailbox | <ProviderLogo id="stalwart" name="Stalwart" /> <ProviderLogo id="generic-imap" name="Any IMAP server" /> |
+| <Icon name="database" /> Storage | <ProviderLogo id="local" name="Local disk" /> <ProviderLogo id="s3" name="Amazon S3" /> <ProviderLogo id="cloudflare-r2" name="Cloudflare R2" /> <ProviderLogo id="s3-compatible" name="S3-compatible" /> |
+
+</div>
+
+
 ## Capability matrix (email)
 
 | Capability | SES | Resend | Mailgun | Postmark | Brevo | Cloudflare | Generic SMTP | Generic webhook |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Send | ✓ (API, raw MIME) | ✓ | ✓ (raw MIME) | ✓ | ✓ | ✓ (beta) | ✓ (raw MIME) | — |
-| Native scheduling | — (Relaynest scheduler) | ✓ | ✓ | — | ✓ | — | — | — |
-| Receive | ✓ S3 + SNS + SQS | ✓ webhook + raw download | ✓ routes (raw MIME) | ✓ webhook (RawEmail) | ✓ inbound parsing (no raw MIME) | ✓ Email Worker (raw MIME) | — | ✓ raw MIME |
-| Domain verification | ✓ Easy DKIM + MAIL FROM | ✓ | ✓ | ✓ (account token) | ✓ | — | — | — |
-| Delivery / bounce events | ✓ configuration set → SNS → SQS | ✓ Svix webhooks | ✓ signed webhooks | ✓ webhooks (basic auth) | ✓ webhooks (bearer) | — | — | — |
-| Per-sender SMTP credentials | ✓ IAM user + `ses:FromAddress` | — | — | — | — | — | — | — |
-| Sending statistics | ✓ quota + statistics | — | — | — | — | — | — | — |
-| Infrastructure provisioning | ✓ (plan + apply) | — | — | — | — | worker deploy | — | — |
-| Mailbox / IMAP | — | — | — | — | — | — | — | — |
+| Send | <Yes/> (API, raw MIME) | <Yes/> | <Yes/> (raw MIME) | <Yes/> | <Yes/> | <Yes/> (beta) | <Yes/> (raw MIME) | <No/> |
+| Native scheduling | — (Relaynest scheduler) | <Yes/> | <Yes/> | <No/> | <Yes/> | <No/> | <No/> | <No/> |
+| Receive | <Yes/> S3 + SNS + SQS | <Yes/> webhook + raw download | <Yes/> routes (raw MIME) | <Yes/> webhook (RawEmail) | <Yes/> inbound parsing (no raw MIME) | <Yes/> Email Worker (raw MIME) | <No/> | <Yes/> raw MIME |
+| Domain verification | <Yes/> Easy DKIM + MAIL FROM | <Yes/> | <Yes/> | <Yes/> (account token) | <Yes/> | <No/> | <No/> | <No/> |
+| Delivery / bounce events | <Yes/> configuration set, SNS and SQS | <Yes/> Svix webhooks | <Yes/> signed webhooks | <Yes/> webhooks (basic auth) | <Yes/> webhooks (bearer) | <No/> | <No/> | <No/> |
+| Per-sender SMTP credentials | <Yes/> IAM user + `ses:FromAddress` | <No/> | <No/> | <No/> | <No/> | <No/> | <No/> | <No/> |
+| Sending statistics | <Yes/> quota + statistics | <No/> | <No/> | <No/> | <No/> | <No/> | <No/> | <No/> |
+| Infrastructure provisioning | <Yes/> (plan + apply) | <No/> | <No/> | <No/> | <No/> | worker deploy | <No/> | <No/> |
+| Mailbox / IMAP | <No/> | <No/> | <No/> | <No/> | <No/> | <No/> | <No/> | <No/> |
 
 Providers without per-sender SMTP credentials are used through the **Relaynest SMTP gateway**,
 which enforces the allowed senders itself.
@@ -32,8 +44,8 @@ which enforces the allowed senders itself.
   its aliases; SMTP password derived with the official SigV4 algorithm (version `0x04`) for the
   region. Rotation creates a new key and deletes old ones; revocation deletes keys, policy and user.
   The IAM operations can use a **dedicated connection** (separate access keys) — see
-  [AWS IAM setup](aws-iam.md).
-* Receiving: SES receipt rule (spam/virus scanning) → S3 ingress bucket + SNS notification → SQS
+  [AWS IAM setup](./aws-iam).
+* Receiving: SES receipt rule (spam/virus scanning), then S3 ingress bucket and SNS notification, then SQS
   queue polled by the worker. The **AWS resources** tab shows a dry-run plan (billable resources
   flagged) before creating the bucket, policies, topic, queue, subscription, receipt rule set/rule
   and configuration set. Existing active rule sets are reused, never replaced. Nothing is deleted
@@ -55,13 +67,13 @@ which enforces the allowed senders itself.
   `.eml` from `GET /emails/receiving/{id}` (`raw.download_url`). Resend only receives when its MX
   has the lowest priority value.
 * Webhooks are Svix-signed. Create them in the Resend dashboard and paste the `whsec_…` secret in
-  the Relaynest endpoint (*Providers → Webhooks*).
+  the Relaynest endpoint (<UiPath :items="['Providers','Webhooks']" />).
 
 ## Mailgun
 
 * `POST /v3/{domain}/messages.mime` (raw MIME), `o:deliverytime` scheduling, US/EU regions.
 * Domains API v4 (sending and receiving records, verification).
-* Receiving: Relaynest creates a route `match_recipient(".*@domain")` →
+* Receiving: Relaynest creates a route `match_recipient(".*@domain")` forwarding to
   `forward("<webhook>/mime")` so Mailgun posts the raw MIME (`body-mime`); requests are verified with
   the webhook signing key.
 * Event webhooks (`accepted`, `delivered`, `failed` temporary/permanent, `complained`…) verified
@@ -122,7 +134,7 @@ Retry on any non-2xx response; identical deliveries are deduplicated. Postfix ca
 
 ## Storage, DNS and mailbox providers
 
-See [Storage](storage.md), [DNS](dns.md) and [IMAP](imap.md).
+See [Storage](./storage), [DNS](./domains) and [IMAP](./mailboxes).
 
 ## Adding a provider
 

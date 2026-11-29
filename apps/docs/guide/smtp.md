@@ -43,7 +43,7 @@ credentials work from anywhere the provider endpoint is reachable.
 ## Native Amazon SES credentials
 
 Requirements: SES connection with *SMTP credential provisioning* enabled and an SMTP-capable region
-(see [AWS IAM](aws-iam.md) for the IAM permissions and the exact policy attached to each user).
+(see [AWS IAM](./aws-iam) for the IAM permissions and the exact policy attached to each user).
 
 ```
 Server:    email-smtp.<region>.amazonaws.com

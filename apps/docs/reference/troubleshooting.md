@@ -10,7 +10,7 @@ default compose the `secrets` service generates `RELAYNEST_MASTER_KEY`, `APP_KEY
 **"Master key … must decode to exactly 32 bytes".** Use `openssl rand -base64 32` (or 64 hex characters).
 
 **Provider credentials cannot be decrypted after a migration.** The master key differs from the one
-used to encrypt them. Restore the original `relaynest.env` ([Backup & recovery](backup-recovery.md)).
+used to encrypt them. Restore the original `relaynest.env` ([Backup & recovery](../deploy/backup-recovery)).
 
 **"This endpoint is not allowed" when saving a provider.** The SSRF guard refuses private and
 loopback addresses. For services on your Docker network add their hostnames to `SSRF_ALLOWED_HOSTS`
@@ -20,16 +20,16 @@ or set `ALLOW_PRIVATE_NETWORK_TARGETS=true`.
 `dig TXT _dmarc.example.com @1.1.1.1`. Relaynest uses `DNS_RESOLVERS`. "Conflict" on MX means other
 MX records exist at that name; "Invalid" on SPF shows the single merged record to publish.
 
-**Inbound mail does not appear.** *Settings → Incoming events* lists every delivery: `ignored`
+**Inbound mail does not appear.** <UiPath :items="['Settings','Incoming events']" /> lists every delivery: `ignored`
 (no recipient matched — create the identity/alias or enable catch-all), `failed`/`dead` (see the
-error, then *Retry*). No event at all: check the provider webhook URL and secret (*Providers →
-Webhooks*, *Last request*), and for SES the worker logs (`SQS polling …`).
+error, then *Retry*). No event at all: check the provider webhook URL and secret (<UiPath :items="['Providers','Webhooks']" />,
+*Last request*), and for SES the worker logs (`SQS polling …`).
 
 **Webhook returns 401.** Signature or credentials mismatch: for Resend paste the `whsec_` secret,
 for Mailgun check the webhook signing key, for Postmark/Brevo recreate the inbound route so the URL
 contains the current credentials. Clock skew over 5 minutes also fails signatures.
 
-**Messages stay "Queued".** The worker is down or Redis is unreachable: *Settings → System health*.
+**Messages stay "Queued".** The worker is down or Redis is unreachable: <UiPath :items="['Settings','System health']" />.
 Queued messages are re-enqueued automatically after 5 minutes once the worker runs.
 
 **Sent but never "Delivered".** Delivery requires provider events: configure the events webhook
@@ -42,7 +42,7 @@ STARTTLS certificate errors: configure `SMTP_TLS_*` with a certificate for the p
 
 **SES: "Email address is not verified" / sandbox.** Request production access, or send to verified
 addresses only. **SES receiving region errors:** choose a receiving region from
-[the supported list](providers.md#amazon-ses).
+[the supported list](../guide/providers#amazon-ses).
 
 **MCP client lists no tools.** The token lacks scopes, is expired or revoked
 (`GET /api/v1/token/self` with the token shows its scopes).

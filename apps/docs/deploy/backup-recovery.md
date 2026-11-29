@@ -31,7 +31,7 @@ storage, enable bucket versioning or replication instead of archiving the volume
    or put the three values in `.env`.
 3. Start the stack, then run `sh infrastructure/scripts/db-restore.sh backup docker-compose.prod.yml`
    (asks for confirmation, restores the database and local storage, restarts services).
-4. Check *Settings → System health* and *Providers → Test connection*.
+4. Check <UiPath :items="['Settings','System health']" /> and <UiPath :items="['Providers','Test connection']" />.
 
 Messages that arrived while Relaynest was down: SES messages wait in the S3 ingress bucket and SQS
 (14 days) and are processed on restart; webhook providers retry for their own retry window.

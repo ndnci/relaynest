@@ -53,7 +53,7 @@ bucket also has a 30-day lifecycle expiry as a safety net.
 
 ## 2. Infrastructure provisioning (optional, dry-run first)
 
-Needed only for **Providers → AWS resources → Create resources**.
+Needed only for <UiPath :items="['Providers','AWS resources','Create resources']" />.
 
 ```json
 {
@@ -103,7 +103,7 @@ is billed by AWS.
 
 ## 3. SMTP credential provisioning (optional, dedicated connection recommended)
 
-Configure **SMTP credential provisioning → Use dedicated IAM credentials** on the SES connection and
+Configure <UiPath :items="['SMTP credential provisioning','Use dedicated IAM credentials']" /> on the SES connection and
 give that principal only:
 
 ```json

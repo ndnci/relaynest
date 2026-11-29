@@ -18,13 +18,13 @@ Stalwart is a real mail server. Relaynest manages it through its JMAP management
 
 1. Run Stalwart (e.g. `docker compose --profile stalwart up -d`) and finish its setup.
 2. Create an API key with `sysDomainGet/Query/Create`, `sysAccountGet/Query/Create/Update/Destroy`
-   permissions (Stalwart → Account manager or `stalwart-cli create ApiKey`).
-3. **Providers → Mailbox → Stalwart Mail Server**: server URL, API key, IMAP host/port/security and
+   permissions (Stalwart Account manager or `stalwart-cli create ApiKey`).
+3. <UiPath :items="['Providers','Mailbox','Stalwart Mail Server']" />: server URL, API key, IMAP host/port/security and
    optional submission host/port. If Stalwart is on the Docker network, add `stalwart` to
    `SSRF_ALLOWED_HOSTS`.
-4. **Mailboxes → New mailbox → External mailbox server**, choose the Stalwart connection and the
+4. <UiPath :items="['Mailboxes','New mailbox','External mailbox server']" />, choose the Stalwart connection and the
    mailbox address.
-5. **⋯ → Provision on server**: Relaynest creates the domain (if missing) and the account with a
+5. **Actions menu, then Provision on server**: Relaynest creates the domain (if missing) and the account with a
    generated password, adds the identities/aliases routed to this mailbox as Stalwart aliases, and
    shows the IMAP and submission settings once.
 6. **Reset IMAP password** and **Sync aliases to server** are available afterwards; deleting the
@@ -42,7 +42,7 @@ never issues credentials for them.
 
 ## Credentials at a glance
 
-* **SMTP credentials** — sending only ([SMTP](smtp.md)).
+* **SMTP credentials** — sending only ([SMTP](./smtp)).
 * **IMAP credentials** — only from a mailbox server such as Stalwart.
-* **MCP tokens** — agent access to the Relaynest API ([MCP](mcp.md)).
+* **MCP tokens** — agent access to the Relaynest API ([MCP](./mcp)).
 * **Provider API keys** — stored encrypted server-side, never shown again.

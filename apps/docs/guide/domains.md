@@ -1,4 +1,8 @@
-# DNS
+# Domains and DNS
+
+A domain must be added to Relaynest before you can create addresses on it. Relaynest diagnoses
+it, registers it with your email provider and lists the DNS records to publish. The **Add a domain**
+and **Check a domain's DNS** [quick actions](./quick-actions) guide you through it.
 
 ## Diagnostics
 
@@ -37,12 +41,12 @@ then every 12 hours.
 | Provider | Credentials | Notes |
 | --- | --- | --- |
 | Cloudflare | API token with *Zone:Read* and *DNS:Edit* (or *DNS:Read* for read-only) | All zones of the token |
-| Amazon Route 53 | Access keys (see [AWS IAM](aws-iam.md)) | Public hosted zones; values are added to or removed from record sets without touching other values |
+| Amazon Route 53 | Access keys (see [AWS IAM](./aws-iam)) | Public hosted zones; values are added to or removed from record sets without touching other values |
 | OVHcloud | Application key/secret + consumer key with `GET` (and `POST/PUT/DELETE` for writes) on `/domain/zone/*` | Zone refreshed after each change |
 | Manual | none | Relaynest shows records and verifies them via public DNS |
 
 Every DNS connection has a **read-only** switch (on by default). Writes only happen from
-**Domain → DNS automation**: Relaynest shows a dry-run listing each record as *Create*, *Merge SPF*,
+<UiPath :items="['Domain','DNS automation']" />: Relaynest shows a dry-run listing each record as *Create*, *Merge SPF*,
 *Already present*, *Conflict* or *Manual*; only *Create* and *Merge SPF* items can be selected, and
 you confirm before anything is applied. Existing records are never overwritten (except the explicit
 SPF merge) and never deleted.

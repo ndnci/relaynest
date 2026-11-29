@@ -12,7 +12,7 @@ workspaces/<workspace>/attachments/<message>/<attachment>
 workspaces/<workspace>/incoming-events/<event>.bin
 ```
 
-Choose the default backend in **Storage → Default storage for new objects**. Existing objects stay
+Choose the default backend in <UiPath :items="['Storage','Default storage for new objects']" />. Existing objects stay
 on their backend (each object records where it lives), so switching backends is safe.
 
 ## Local filesystem (built-in)
@@ -69,5 +69,5 @@ exclude sent mail. The retention job runs daily at 03:00 UTC (or *Run now*). Del
 purged after a 7-day grace period, and an object is never deleted while another message or a
 pending incoming event still references it.
 
-Export a mailbox as mbox from **Mailboxes → ⋯ → Export**, or download any message's original
+Export a mailbox as mbox from <UiPath :items="['Mailboxes','Actions menu','Export']" />, or download any message's original
 `.eml` from the inbox.

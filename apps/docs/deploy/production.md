@@ -15,7 +15,7 @@ Relaynest runs on any Docker host. It does not require Coolify or any specific p
 6. If you use the SMTP gateway: open 587/465 and mount a real certificate (see below).
 7. Back up the `secrets` volume now, then schedule `infrastructure/scripts/db-backup.sh`.
 8. Open `https://relaynest.example.com`, create the owner account. Sign-up then closes
-   (`SIGNUP_MODE=closed`); add users from *Settings → Users*.
+   (`SIGNUP_MODE=closed`); add users from <UiPath :items="['Settings','Members']" />.
 
 Webhook providers must reach `https://relaynest.example.com/api/webhooks/...`.
 
@@ -74,7 +74,7 @@ When Traefik/Caddy run in Docker, attach them to the `relaynest_public` network 
 
 ## Coolify
 
-1. *Projects → New resource → Docker Compose Empty*.
+1. <UiPath :items="['Projects','New resource','Docker Compose Empty']" />.
 2. Paste [`deploy/coolify/docker-compose.yml`](../deploy/coolify/docker-compose.yml).
 3. Set the domain of `web` (`https://relaynest.example.com`) and optionally `mcp`. Coolify fills
    `SERVICE_FQDN_*` and `SERVICE_PASSWORD_POSTGRES`.

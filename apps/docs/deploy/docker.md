@@ -15,14 +15,14 @@
 | --- | --- | --- | --- |
 | `postgres` | `postgres:18-alpine` | internal | `pg_isready` |
 | `redis` | `redis:8-alpine` (AOF, `noeviction`) | internal | `redis-cli ping` |
-| `secrets` | `relaynest-api` | — | one-shot: generates `/secrets/relaynest.env` if missing |
+| `secrets` | `relaynest-api` | <No/> | one-shot: generates `/secrets/relaynest.env` if missing |
 | `api` | `relaynest-api` | internal 3333 | `GET /health/live` (readiness: `/health/ready`) |
-| `worker` | `relaynest-api` (`node ace.js relaynest:worker`) | — | heartbeat file younger than 60 s |
+| `worker` | `relaynest-api` (`node ace.js relaynest:worker`) | <No/> | heartbeat file younger than 60 s |
 | `web` | `relaynest-web` | 3000 | `GET /healthz` |
 | `mcp` | `relaynest-mcp` | 3100 | `GET /health` |
-| `smtp-gateway` | `relaynest-smtp-gateway` | 587→2587, 465→2465 | `GET :8025/health` |
-| `stalwart` (profile `stalwart`) | `stalwartlabs/stalwart` | 993, 8443 | — |
-| `mailpit` (override) | `axllent/mailpit` | 127.0.0.1:8025 | — |
+| `smtp-gateway` | `relaynest-smtp-gateway` | 587 (container 2587), 465 (container 2465) | `GET :8025/health` |
+| `stalwart` (profile `stalwart`) | `stalwartlabs/stalwart` | 993, 8443 | <No/> |
+| `mailpit` (override) | `axllent/mailpit` | 127.0.0.1:8025 | <No/> |
 
 The API is not published: browsers, providers and webhooks reach it through the web app's `/api`
 proxy. PostgreSQL and Redis are never published by the production files.
