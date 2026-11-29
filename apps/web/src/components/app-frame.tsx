@@ -11,6 +11,7 @@ import {
 } from '@tabler/icons-react'
 import { useSession } from '@/lib/session'
 import { api } from '@/lib/api'
+import { QuickActionsLauncher } from '@/components/quick-actions/quick-actions-launcher'
 
 const NAV = [
   { href: '/overview', key: 'overview', icon: IconLayoutDashboard },
@@ -68,6 +69,7 @@ export function AppFrame({ children }: { children: ReactNode }) {
             </Text>
           </Group>
           <Group gap="xs" wrap="nowrap">
+            <QuickActionsLauncher />
             {session.workspaces.length > 1 && (
               <Select size="xs" w={180} aria-label={t('workspace')} data={session.workspaces.map((w) => ({ value: w.id, label: w.name }))} value={workspace.id} onChange={(v) => v && switchWorkspace(v)} allowDeselect={false} />
             )}

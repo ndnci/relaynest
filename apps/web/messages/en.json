@@ -923,5 +923,378 @@
     "rejected": "Rejected: {list}",
     "retry": "Retry",
     "retryQueued": "Retry queued"
+  },
+  "wizard": {
+    "stepsLabel": "Steps",
+    "stepLabel": "Step {step}: {title}",
+    "stepCount": "Step {current} of {total}",
+    "stepDone": "Done",
+    "optional": "Optional",
+    "navigationHelp": "You can open any step at any time. Steps turn green once they have what they need.",
+    "back": "Back",
+    "next": "Next",
+    "skip": "Skip",
+    "edit": "Edit",
+    "close": "Close",
+    "completed": "All done",
+    "missingTitle": "A few steps still need attention",
+    "missingText": "Complete these steps to continue:",
+    "goTo": "Go to {step}",
+    "notSet": "Not set",
+    "notNeeded": "Not needed",
+    "skipped": "Skipped"
+  },
+  "quickActions": {
+    "button": "Quick actions",
+    "shortcut": "Ctrl K",
+    "title": "Quick actions",
+    "subtitle": "Guided flows for the most common tasks. Each one walks you through every step and explains what happens.",
+    "searchPlaceholder": "Search actions",
+    "noMatch": "No action matches your search.",
+    "noneAvailable": "Your role does not allow any quick action in this workspace.",
+    "groups": {
+      "addresses": "Addresses and mailboxes",
+      "domains": "Domains and providers",
+      "messaging": "Sending",
+      "access": "Team and access",
+      "assistant": "Assistant"
+    },
+    "items": {
+      "createAddress": {
+        "title": "Create an email address",
+        "description": "Pick a domain, name the address, choose where its mail goes and how it sends."
+      },
+      "createAlias": {
+        "title": "Create an alias",
+        "description": "Add another address that delivers to an identity, a mailbox or external inboxes."
+      },
+      "createMailbox": {
+        "title": "Create a mailbox",
+        "description": "Store incoming mail in Relaynest or in an external mail server."
+      },
+      "createRule": {
+        "title": "Add a routing rule",
+        "description": "Route addresses matching a pattern to a mailbox."
+      },
+      "addDomain": {
+        "title": "Add a domain",
+        "description": "Diagnose a domain, pick providers and get the DNS records to publish."
+      },
+      "checkDomain": {
+        "title": "Check a domain's DNS",
+        "description": "Verify DNS records and fix what is missing, automatically when possible."
+      },
+      "connectProvider": {
+        "title": "Connect a provider",
+        "description": "Link a sending, DNS, mailbox or storage provider to this workspace."
+      },
+      "sendTest": {
+        "title": "Send a test email",
+        "description": "Check that an address can send by mailing yourself."
+      },
+      "createSmtp": {
+        "title": "Create SMTP credentials",
+        "description": "Let an application send mail as one of your addresses."
+      },
+      "createToken": {
+        "title": "Create an API or MCP token",
+        "description": "Give a script or an AI agent scoped access to this workspace."
+      },
+      "addMember": {
+        "title": "Add a team member",
+        "description": "Invite a colleague and choose what they can do."
+      }
+    },
+    "createAddress": {
+      "title": "Create an email address",
+      "submit": "Create address",
+      "steps": {
+        "domain": "Domain",
+        "address": "Address",
+        "mailbox": "Mailbox",
+        "sending": "Sending",
+        "smtp": "SMTP access",
+        "review": "Review"
+      },
+      "descriptions": {
+        "domain": "Where the address lives",
+        "address": "Name and mode",
+        "mailbox": "Where incoming mail goes",
+        "sending": "Provider used to send",
+        "smtp": "Credentials for apps",
+        "review": "Check and create"
+      },
+      "help": {
+        "domain": "An address belongs to one of your domains. The domain must be added to Relaynest first.",
+        "address": "Choose the part before the @ and whether the address sends, receives, or both.",
+        "mailbox": "Incoming mail is stored in a mailbox you can read in the inbox, over IMAP or through the API.",
+        "sending": "By default the domain's email provider sends mail. Pick another connection only to override it for this address.",
+        "smtp": "Applications such as a CRM or a website can send as this address with SMTP credentials. You can also create them later.",
+        "review": "Nothing is created until you confirm. You can still go back to any step."
+      },
+      "domain": "Domain",
+      "domainPlaceholder": "Choose a domain",
+      "yourDomain": "your-domain",
+      "noDomainTitle": "No domain yet",
+      "noDomainText": "Add and verify a domain first; addresses are created on it afterwards.",
+      "addDomain": "Add a domain",
+      "receivingOn": "Receiving enabled",
+      "receivingOff": "Receiving disabled",
+      "domainNotVerified": "This domain is not verified yet. You can create the address now; it starts working once DNS records are valid.",
+      "invalidLocalPart": "Use letters, digits and . _ + - only.",
+      "displayNamePlaceholder": "Support team",
+      "modeHelp": {
+        "send_receive": "Sends mail and receives it in a mailbox.",
+        "send_only": "Only sends, for example notifications.",
+        "receive_only": "Only receives, nothing is sent from it."
+      },
+      "mailboxNew": "New mailbox",
+      "mailboxExisting": "Existing mailbox",
+      "mailboxNone": "No mailbox",
+      "mailboxNoneWarning": "Without a mailbox, incoming mail is only kept if an alias, routing rule or catch-all handles it.",
+      "mailboxNotNeeded": "This address does not receive mail, so it needs no mailbox.",
+      "sendingNotNeeded": "This address does not send mail, so this step does not apply.",
+      "smtpNoPermission": "Your role cannot create SMTP credentials. Ask a workspace admin if an application needs them.",
+      "smtpEnable": "Create SMTP credentials now",
+      "smtpEnableHint": "The password is shown once, right after creation.",
+      "smtpDefaultName": "Default application",
+      "reviewNewMailbox": "New mailbox “{name}”",
+      "reviewExistingMailbox": "Existing mailbox",
+      "reviewSendingOverride": "Custom provider",
+      "reviewSendingDefault": "Domain default",
+      "created": "{address} is ready.",
+      "smtpFailed": "The address was created, but the SMTP credentials could not be created",
+      "openIdentities": "Open identities"
+    },
+    "createAlias": {
+      "title": "Create an alias",
+      "submit": "Create alias",
+      "steps": {
+        "address": "Address",
+        "destination": "Destination",
+        "review": "Review"
+      },
+      "descriptions": {
+        "address": "The alias address",
+        "destination": "Where mail goes",
+        "review": "Check and create"
+      },
+      "help": {
+        "address": "An alias is an extra address on one of your domains.",
+        "destination": "Mail sent to the alias is delivered to at least one of these destinations."
+      },
+      "domain": "Domain",
+      "invalidForward": "Every forwarding target must be a valid email address.",
+      "destinationRequired": "Choose an identity, a mailbox or at least one forwarding address.",
+      "created": "{address} now delivers to its destinations."
+    },
+    "createMailbox": {
+      "title": "Create a mailbox",
+      "submit": "Create mailbox",
+      "steps": {
+        "details": "Details",
+        "storage": "Storage",
+        "review": "Review"
+      },
+      "descriptions": {
+        "details": "Name and purpose",
+        "review": "Check and create"
+      },
+      "help": {
+        "details": "Give the mailbox a name your team will recognize.",
+        "storage": "Store mail in Relaynest itself, or keep it in an external mail server synchronized over IMAP."
+      },
+      "created": "Mailbox “{name}” created.",
+      "provisionHint": "This provider can create the account for you: use Provision on the Mailboxes page."
+    },
+    "createRule": {
+      "title": "Add a routing rule",
+      "submit": "Create rule",
+      "steps": {
+        "match": "Match",
+        "target": "Target",
+        "review": "Review"
+      },
+      "descriptions": {
+        "match": "Which addresses",
+        "target": "Which mailbox",
+        "review": "Check and create"
+      },
+      "help": {
+        "match": "Rules apply to incoming mail for addresses that have no identity or alias of their own.",
+        "target": "Matching mail lands in this mailbox. Lower priority numbers are evaluated first."
+      },
+      "domainHint": "Leave empty to apply the rule to every domain.",
+      "allDomains": "All domains",
+      "examples": {
+        "exact": "Matches one full address, for example",
+        "local_part_prefix": "Matches local parts starting with the pattern, for example",
+        "regex": "Matches a regular expression on the full address, for example"
+      },
+      "examplePatterns": {
+        "exact": "billing@example.com",
+        "local_part_prefix": "invoice-",
+        "regex": "^jobs-[0-9]+@"
+      },
+      "created": "The routing rule is active."
+    },
+    "connectProvider": {
+      "title": "Connect a provider",
+      "submit": "Save connection",
+      "steps": {
+        "kind": "Type",
+        "provider": "Provider",
+        "configure": "Configure",
+        "test": "Test",
+        "review": "Review"
+      },
+      "descriptions": {
+        "kind": "What it is for",
+        "provider": "Which service",
+        "configure": "Credentials and options",
+        "test": "Check the credentials",
+        "review": "Check and save"
+      },
+      "help": {
+        "kind": "Relaynest drives external services. Each connection has one role.",
+        "provider": "Pick the service you already use or want to use.",
+        "configure": "Credentials are encrypted at rest and never sent back to the browser.",
+        "test": "Testing checks the credentials without saving anything. It is optional but recommended."
+      },
+      "chooseKindFirst": "Choose a provider type first.",
+      "chooseProviderFirst": "Choose a provider first.",
+      "configureFirst": "Fill in the required fields before testing.",
+      "vendorDocs": "Provider documentation",
+      "testPassed": "Passed",
+      "testFailedShort": "Failed",
+      "created": "{name} is connected.",
+      "openProvider": "Open connection"
+    },
+    "checkDomain": {
+      "title": "Check a domain's DNS",
+      "apply": "Apply DNS changes",
+      "openDomain": "Open the domain page",
+      "steps": {
+        "domain": "Domain",
+        "check": "Check",
+        "fix": "Fix"
+      },
+      "descriptions": {
+        "domain": "Which domain",
+        "check": "Look up public DNS",
+        "fixAutomatic": "Apply missing records",
+        "fixManual": "Publish missing records"
+      },
+      "help": {
+        "domain": "Pick the domain to verify.",
+        "check": "Relaynest queries public DNS and the provider's verification status.",
+        "fixAutomatic": "A DNS provider is connected: Relaynest can create the missing records for you. Existing records are never overwritten.",
+        "fixManual": "No DNS provider is connected: publish these records at your DNS host, then check again."
+      },
+      "domain": "Domain",
+      "dnsAutomatic": "DNS managed by Relaynest",
+      "dnsManual": "DNS managed manually",
+      "chooseDomainFirst": "Choose a domain first.",
+      "runCheck": "Run the check",
+      "checkAgain": "Check again",
+      "failingCount": "{count, plural, =0 {All records valid} one {# record to fix} other {# records to fix}}",
+      "someFailing": "{count, plural, one {# required record is missing or wrong.} other {# required records are missing or wrong.}}",
+      "allValid": "Every required record is valid.",
+      "manualText": "Add or correct these records at your DNS host:",
+      "nothingToFix": "Nothing to fix.",
+      "loadPlan": "Review changes",
+      "reloadPlan": "Review again",
+      "neverOverwrites": "Only missing records are created and SPF is merged. Conflicting records must be resolved by hand.",
+      "applied": "{count, plural, one {# record applied.} other {# records applied.}} DNS changes can take a few minutes to propagate."
+    },
+    "sendTest": {
+      "title": "Send a test email",
+      "defaultSubject": "Relaynest test message",
+      "defaultBody": "This is a test message sent from Relaynest. If you can read it, sending works.",
+      "steps": {
+        "from": "Sender",
+        "message": "Message",
+        "review": "Review"
+      },
+      "descriptions": {
+        "from": "Which address sends",
+        "message": "Recipient and content",
+        "review": "Check and send"
+      },
+      "help": {
+        "from": "Only addresses allowed to send are listed.",
+        "message": "Send it to an inbox you can check, such as your own."
+      },
+      "noSender": "No address can send yet",
+      "openSent": "Open the inbox"
+    },
+    "createSmtp": {
+      "title": "Create SMTP credentials",
+      "submit": "Create credentials",
+      "steps": {
+        "identity": "Address",
+        "type": "Type",
+        "review": "Review"
+      },
+      "descriptions": {
+        "identity": "Which address sends",
+        "review": "Check and create"
+      },
+      "help": {
+        "identity": "Credentials can only send as this address and its aliases.",
+        "type": "Gateway credentials go through Relaynest; native credentials connect straight to the provider."
+      }
+    },
+    "createToken": {
+      "title": "Create an API or MCP token",
+      "submit": "Create token",
+      "namePlaceholder": "Recruitment agent",
+      "steps": {
+        "basics": "Basics",
+        "scopes": "Permissions",
+        "restrictions": "Restrictions",
+        "review": "Review"
+      },
+      "descriptions": {
+        "basics": "Name, type and lifetime",
+        "review": "Check and create"
+      },
+      "help": {
+        "basics": "MCP tokens are for AI agents; API tokens are for scripts and integrations.",
+        "scopes": "Grant only what the client needs. Presets cover the usual cases.",
+        "restrictions": "Optionally limit the token to specific addresses and mailboxes."
+      },
+      "scopeCount": "{count, plural, one {# scope} other {# scopes}}",
+      "restrictedYes": "Limited",
+      "restrictedNo": "Whole workspace",
+      "restrictionSummary": "{identities, plural, one {# address} other {# addresses}}, {mailboxes, plural, one {# mailbox} other {# mailboxes}}",
+      "expiresIn": "In {days, plural, one {# day} other {# days}}",
+      "neverExpires": "Never",
+      "configHint": "Configuration snippets for MCP clients are available on the MCP page."
+    },
+    "addMember": {
+      "title": "Add a team member",
+      "submit": "Add member",
+      "steps": {
+        "person": "Person",
+        "role": "Role",
+        "review": "Review"
+      },
+      "descriptions": {
+        "person": "Who to add",
+        "review": "Check and add"
+      },
+      "help": {
+        "person": "If the person has no account yet, one is created with a temporary password.",
+        "role": "Roles decide what the member can see and change."
+      },
+      "invalidEmail": "Enter a valid email address.",
+      "roleHelp": {
+        "admin": "Full control, including providers, members and settings.",
+        "operator": "Manages addresses, mailboxes, SMTP and sends mail.",
+        "viewer": "Read-only access."
+      },
+      "added": "{email} was added to the workspace."
+    }
   }
 }
