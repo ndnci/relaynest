@@ -10,6 +10,7 @@ import { QueryState } from '@/components/query-state'
 import { StatusBadge } from '@/components/status-badge'
 import { CapabilityList } from '@/components/capability-list'
 import { CopyValue } from '@/components/copy-value'
+import { ProviderLogo } from '@/components/provider-logo'
 import { ProviderConfigForm } from '@/components/provider-config-form'
 import { confirmAction } from '@/components/confirm'
 import { useApiMutation, useApiQuery } from '@/lib/hooks'
@@ -61,7 +62,7 @@ export default function ProviderDetailPage() {
         return (
           <>
             <PageHeader
-              title={<Group gap="sm">{p.name}<StatusBadge status={p.status} /></Group>}
+              title={<Group gap="sm"><ProviderLogo providerKey={p.providerKey} kind={p.kind} size="lg" label={p.providerName} />{p.name}<StatusBadge status={p.status} /></Group>}
               description={`${p.providerName} · ${t(`kinds.${p.kind}`)}`}
               actions={
                 <>

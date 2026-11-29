@@ -1,9 +1,10 @@
 'use client'
 import { useState } from 'react'
 import { useTranslations } from 'next-intl'
-import { Alert, Anchor, Badge, Button, Card, Group, List, Modal, SimpleGrid, Stack, Switch, Text, TextInput, UnstyledButton } from '@mantine/core'
+import { Alert, Anchor, Badge, Button, Card, Group, List, Modal, SimpleGrid, Stack, Switch, Text, TextInput } from '@mantine/core'
 import { IconPlugConnected } from '@tabler/icons-react'
 import { ProviderConfigForm, defaultsFor } from './provider-config-form'
+import { ProviderLogo } from './provider-logo'
 import { useApiMutation, useApiQuery } from '@/lib/hooks'
 import { api, ApiError } from '@/lib/api'
 import type { ProviderConnection, ProviderDefinition } from '@/lib/types'
@@ -23,16 +24,17 @@ export function AddProviderModal({ kind, opened, onClose }: { kind: ProviderDefi
   const error = (create.error ?? test.error) as ApiError | null
   const details = error?.errors?.[0]?.details as Array<{ field: string; message: string }> | undefined
   return (
-    <Modal opened={opened} onClose={reset} title={def ? t('configureTitle', { name: def.displayName }) : t('chooseTitle')} size="xl">
+    <Modal opened={opened} onClose={reset} title={def ? <Group gap="sm"><ProviderLogo providerKey={def.key} kind={def.kind} size="sm" />{t('configureTitle', { name: def.displayName })}</Group> : t('chooseTitle')} size="xl">
       {!def ? (
         <SimpleGrid cols={{ base: 1, sm: 2 }}>
           {(defs.data ?? []).map((d) => (
-            <UnstyledButton key={d.key} onClick={() => { setDef(d); setName(d.displayName); setConfig(defaultsFor(d.configFields)) }}>
-              <Card h="100%">
-                <Group justify="space-between"><Text fw={600}>{d.displayName}</Text>{d.maturity === 'beta' && <Badge color="orange">{tc('beta')}</Badge>}</Group>
-                <Text size="sm" c="dimmed" mt={4}>{d.description}</Text>
-              </Card>
-            </UnstyledButton>
+            <Card key={d.key} component="button" type="button" h="100%" className="rn-card-interactive" onClick={() => { setDef(d); setName(d.displayName); setConfig(defaultsFor(d.configFields)) }}>
+              <Group justify="space-between" wrap="nowrap" align="flex-start">
+                <Group gap="sm" wrap="nowrap"><ProviderLogo providerKey={d.key} kind={d.kind} /><Text fw={600}>{d.displayName}</Text></Group>
+                {d.maturity === 'beta' && <Badge color="orange">{tc('beta')}</Badge>}
+              </Group>
+              <Text size="sm" c="dimmed" mt="xs">{d.description}</Text>
+            </Card>
           ))}
         </SimpleGrid>
       ) : (
