@@ -11,9 +11,7 @@ export function ProviderConfigForm({ providerKey, fields, values, onChange, secr
   const set = (key: string, value: unknown) => onChange({ ...values, [key]: value })
   return (
     <Stack gap="sm">
-      {fields
-        .filter((f) => !f.showWhen || f.showWhen.equals.includes((values[f.showWhen.field] ?? fieldDefault(fields, f.showWhen.field)) as string | boolean))
-        .map((f) => {
+      {visibleFields(fields, values).map((f) => {
           const value = values[f.key] ?? f.default
           const common = { key: f.key, label: label(f.key), required: f.required && !(f.type === 'secret' && secretsSet[f.key]), placeholder: f.placeholder }
           switch (f.type) {
@@ -37,6 +35,21 @@ export function ProviderConfigForm({ providerKey, fields, values, onChange, secr
 
 function fieldDefault(fields: ConfigField[], key: string) {
   return fields.find((f) => f.key === key)?.default
+}
+
+/** Fields whose `showWhen` condition matches the current values. */
+export function visibleFields(fields: ConfigField[], values: Record<string, unknown>): ConfigField[] {
+  return fields.filter((f) => !f.showWhen || f.showWhen.equals.includes((values[f.showWhen.field] ?? fieldDefault(fields, f.showWhen.field)) as string | boolean))
+}
+
+/** Whether every visible required field has a value. */
+export function requiredFieldsFilled(fields: ConfigField[], values: Record<string, unknown>): boolean {
+  return visibleFields(fields, values)
+    .filter((f) => f.required && f.type !== 'boolean')
+    .every((f) => {
+      const value = values[f.key] ?? f.default
+      return value !== undefined && value !== null && String(value).trim() !== ''
+    })
 }
 
 /** Initial values from field defaults. */
