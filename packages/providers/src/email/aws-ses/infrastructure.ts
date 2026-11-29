@@ -104,7 +104,7 @@ export class SesInfrastructure implements InfrastructureProvisioner {
           { action: 'update', resourceType: 's3:bucket-policy', name: bucket, description: 'Allow ses.amazonaws.com to put objects, restricted to this account and receipt rule.', billable: false },
           { action: 'create', resourceType: 'sns:topic', name: n.topic, description: 'SNS topic notified by SES for every received message and delivery event.', billable: true },
           { action: 'create', resourceType: 'sqs:queue', name: n.queue, description: 'SQS queue (14-day retention) buffering notifications while Relaynest is offline.', billable: true },
-          { action: 'create', resourceType: 'sns:subscription', name: `${n.topic} → ${n.queue}`, description: 'Subscribe the queue to the topic.', billable: false },
+          { action: 'create', resourceType: 'sns:subscription', name: `${n.topic} to ${n.queue}`, description: 'Subscribe the queue to the topic.', billable: false },
           { action: activeName ? 'reuse' : 'create', resourceType: 'ses:receipt-rule-set', name: activeName ?? n.ruleSet, description: activeName ? 'Existing active rule set.' : 'New receipt rule set, set as active.', billable: false },
           { action: ruleExists ? 'update' : 'create', resourceType: 'ses:receipt-rule', name: n.rule, description: `Receipt rule for ${input.domains.join(', ')} with spam/virus scanning and an S3 action.`, billable: false, details: { recipients: input.recipients ?? input.domains } },
           { action: configSetExists ? 'reuse' : 'create', resourceType: 'ses:configuration-set', name: configSetName, description: 'Configuration set publishing send, delivery, bounce and complaint events to the SNS topic.', billable: false },

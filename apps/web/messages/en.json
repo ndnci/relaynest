@@ -210,7 +210,7 @@
     "sendingProvider": "Sending provider",
     "sendingProviderHint": "Provider used to send from identities on this domain.",
     "mailFrom": "Custom MAIL FROM subdomain",
-    "mailFromHint": "Optional, e.g. bounce → bounce.{domain}. Improves SPF alignment where supported.",
+    "mailFromHint": "Optional. For example, \"bounce\" uses bounce.{domain} as the return path. Improves SPF alignment where supported.",
     "enableReceiving": "Receive email on this domain",
     "enableReceivingHint": "Requires MX records pointing to the receiving provider.",
     "receivingProvider": "Receiving provider",
@@ -594,7 +594,7 @@
     "webhooksHelp": "Inbound webhooks receive email; event webhooks receive delivery, bounce and complaint notifications. Messages are acknowledged only after they are stored durably.",
     "createInbound": "Create inbound endpoint",
     "createEvents": "Create events endpoint",
-    "sesEventsInfo": "Amazon SES delivers events and inbound notifications through SNS → SQS, configured in the AWS resources tab.",
+    "sesEventsInfo": "Amazon SES delivers events and inbound notifications through an SNS topic subscribed by an SQS queue, configured in the AWS resources tab.",
     "purpose": {
       "inbound": "Inbound mail",
       "events": "Delivery events"
