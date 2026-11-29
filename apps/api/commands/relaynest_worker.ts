@@ -2,6 +2,7 @@ import { BaseCommand } from '@adonisjs/core/ace'
 import type { CommandOptions } from '@adonisjs/core/types/ace'
 import { Worker, type Job } from 'bullmq'
 import { DateTime } from 'luxon'
+import { setTimeout as delay } from 'node:timers/promises'
 import { backoffDelay } from '@relaynest/core'
 
 /**
@@ -16,6 +17,7 @@ export default class RelaynestWorker extends BaseCommand {
 
   #workers: Worker[] = []
   #stopping = false
+  #abort = new AbortController()
   #timers: NodeJS.Timeout[] = []
 
   async run() {
@@ -187,11 +189,20 @@ export default class RelaynestWorker extends BaseCommand {
       this.#stopping = true
       logger.info('Stopping worker…')
       this.#timers.forEach(clearInterval)
+      this.#abort.abort()
       await Promise.all(this.#workers.map((w) => w.close()))
       await this.terminate()
+      // Workers and connections are closed; do not wait for an in-flight SQS long poll
+      // (unacknowledged queue items are redelivered).
+      process.exit(0)
     }
     process.once('SIGTERM', shutdown)
     process.once('SIGINT', shutdown)
+  }
+
+  /** Waits, but returns immediately when the worker is stopping. */
+  #sleep(ms: number) {
+    return delay(ms, undefined, { signal: this.#abort.signal }).catch(() => undefined)
   }
 
   /** Long-polls queue-based receivers (SES/SQS) and persists events before acknowledging them. */
@@ -216,7 +227,7 @@ export default class RelaynestWorker extends BaseCommand {
         }
       }
       if (active.length === 0) {
-        await new Promise((r) => setTimeout(r, 30_000))
+        await this.#sleep(30_000)
         continue
       }
       await Promise.all(
@@ -234,7 +245,7 @@ export default class RelaynestWorker extends BaseCommand {
             }
           } catch (error) {
             this.logger.warning(`SQS polling for ${c.name} failed: ${(error as Error).message}`)
-            await new Promise((r) => setTimeout(r, 15_000))
+            await this.#sleep(15_000)
           }
         })
       )
