@@ -58,7 +58,7 @@ make up        # or: docker compose up --build
 
 Open <http://relaynest.localhost> and create the first account (it becomes the workspace owner).
 Instance secrets (master key, app key, internal token) are generated on first start into the
-`secrets` volume — **back it up** (see [Backup & recovery](docs/backup-recovery.md)).
+`secrets` volume — **back it up** (see [Backup and recovery](https://ndnci.github.io/relaynest/deploy/backup-recovery)).
 
 Local URLs (`*.localhost` always resolves to your machine, no hosts file needed):
 
@@ -93,28 +93,30 @@ docker compose -f docker-compose.prod.yml up -d
 
 **Coolify:** create a *Docker Compose* resource and paste
 [`deploy/coolify/docker-compose.yml`](deploy/coolify/docker-compose.yml) — Coolify generates the
-database password and HTTPS domains. Details in [Production deployment](docs/deployment.md).
+database password and HTTPS domains. Details in [Production deployment](https://ndnci.github.io/relaynest/deploy/production).
 
 ## Documentation
 
+The full documentation lives at **<https://ndnci.github.io/relaynest/>** (sources in [`apps/docs`](apps/docs), run `make docs`
+to preview it locally).
+
 | Topic | |
 | --- | --- |
-| [Architecture](docs/architecture.md) | Components, data model, pipelines, design decisions |
-| [Configuration](docs/configuration.md) | Every environment variable |
-| [Docker](docs/docker.md) | Compose files, images, volumes, health checks |
-| [Production deployment](docs/deployment.md) | VPS, reverse proxies (Caddy, Traefik, Nginx), Coolify |
-| [Providers](docs/providers.md) | Capabilities and exact limitations of every provider |
-| [Storage](docs/storage.md) | Local, S3, R2, S3-compatible, SES ingress buffer, retention |
-| [AWS IAM setup](docs/aws-iam.md) | Minimum IAM policies (normal operation and provisioning) |
-| [Amazon SES domain setup](docs/ses-setup.md) | Step-by-step sending and receiving with SES |
-| [DNS](docs/dns.md) | Diagnostics, required records, SPF merging, DNS providers |
-| [SMTP](docs/smtp.md) | SMTP gateway and native credentials |
-| [IMAP](docs/imap.md) | Stalwart and generic IMAP integrations |
-| [MCP](docs/mcp.md) | Tools, scopes, STDIO and HTTP configuration, Hermes and other clients |
+| [Quick start](https://ndnci.github.io/relaynest/guide/quick-start) | From a fresh instance to an address that sends and receives |
+| [Quick actions](https://ndnci.github.io/relaynest/guide/quick-actions) | Guided step-by-step flows in the app |
+| [Providers](https://ndnci.github.io/relaynest/guide/providers) | Capabilities and exact limitations of every provider |
+| [Domains and DNS](https://ndnci.github.io/relaynest/guide/domains) | Diagnostics, required records, SPF merging, DNS providers |
+| [Email addresses](https://ndnci.github.io/relaynest/guide/addresses) | Identities, aliases, routing rules and catch-all |
+| [SMTP](https://ndnci.github.io/relaynest/guide/smtp) | SMTP gateway and native credentials |
+| [Mailboxes and IMAP](https://ndnci.github.io/relaynest/guide/mailboxes) | Stalwart and generic IMAP integrations |
+| [MCP](https://ndnci.github.io/relaynest/guide/mcp) | Tools, scopes, STDIO and HTTP configuration |
+| [Amazon SES](https://ndnci.github.io/relaynest/guide/aws-ses) | Step-by-step sending and receiving with SES, IAM policies |
+| [Production deployment](https://ndnci.github.io/relaynest/deploy/production) | VPS, reverse proxies (Caddy, Traefik, Nginx), Coolify |
+| [Backup and recovery](https://ndnci.github.io/relaynest/deploy/backup-recovery) | Database, storage and master key |
+| [Configuration](https://ndnci.github.io/relaynest/reference/configuration) | Every environment variable |
+| [Architecture](https://ndnci.github.io/relaynest/reference/architecture) | Components, data model, pipelines, design decisions |
+| [Troubleshooting](https://ndnci.github.io/relaynest/reference/troubleshooting) | Common problems |
 | [Security](SECURITY.md) | Security model and vulnerability reporting |
-| [Backup & recovery](docs/backup-recovery.md) | Database, storage and master key |
-| [Troubleshooting](docs/troubleshooting.md) | Common problems |
-| [REST API](docs/api.md) | OpenAPI document at `/api/v1/openapi.json`, viewer at `/api/docs` |
 
 ## Development
 

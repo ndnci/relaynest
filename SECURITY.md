@@ -61,6 +61,6 @@ the affected version. We aim to acknowledge reports within 3 working days.
 * Serve the web app and MCP over HTTPS only; keep `SIGNUP_MODE=closed`.
 * Use a real certificate for the SMTP gateway.
 * Back up and protect the master key separately from database backups.
-* Give provider credentials the minimum permissions ([AWS IAM](docs/aws-iam.md)), and keep DNS
+* Give provider credentials the minimum permissions ([AWS IAM](https://ndnci.github.io/relaynest/guide/aws-iam)), and keep DNS
   connections read-only unless you need automation.
 * Use short-lived, narrowly scoped MCP tokens.

@@ -38,4 +38,4 @@ Before opening a pull request: `pnpm lint && pnpm typecheck && pnpm test`.
 * New UI strings go to `apps/web/messages/en.json`; new API error codes to
   `apps/api/resources/lang/en/errors.json`.
 * Database changes: new migration files only.
-* Providers: see [docs/providers.md](docs/providers.md#adding-a-provider). Capabilities must be honest.
+* Providers: see [Providers](apps/docs/guide/providers.md#adding-a-provider). Capabilities must be honest.
