@@ -20,6 +20,7 @@ worker read the variables below; the web, MCP and SMTP gateway containers have t
 | `STORAGE_LOCAL_DIR` | `/data/storage` | Built-in local storage directory. |
 | `ALLOW_PRIVATE_NETWORK_TARGETS` | `false` | Allow provider endpoints on private/loopback networks (SSRF guard). |
 | `SSRF_ALLOWED_HOSTS` | None | Comma-separated hostnames always allowed (e.g. `minio,stalwart`). |
+| `DOCS_URL` | public site | Documentation the AI assistant links to. Point it to your own copy if you host one. |
 | `MAX_MESSAGE_BYTES` | `26214400` | Maximum message size (25 MiB). |
 | `SMTP_GATEWAY_PUBLIC_HOST`, `SMTP_GATEWAY_PUBLIC_PORT` | `localhost`, `587` | Shown to users for gateway credentials. |
 | `SMTP_GATEWAY_INTERNAL_URL` | `smtp://smtp-gateway:2587` | Used for SMTP login tests and health checks. |

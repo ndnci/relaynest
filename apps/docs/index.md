@@ -39,7 +39,7 @@ featureCards:
   - icon: robot
     title: Built for AI agents
     details: An MCP server with scoped tokens, plus an in-app assistant that works with OpenAI, Anthropic, OpenRouter, DeepSeek and more.
-    link: /guide/mcp
+    link: /guide/ai-assistant
   - icon: shield-lock
     title: Secure by default
     details: Envelope-encrypted secrets, scoped permissions shared by the API, MCP and SMTP, webhook signature checks and a full audit log.

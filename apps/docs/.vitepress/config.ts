@@ -58,6 +58,7 @@ export default defineConfig({
             { text: 'Storage and retention', link: '/guide/storage' },
             { text: 'Team and access', link: '/guide/team' },
             { text: 'MCP server', link: '/guide/mcp' },
+            { text: 'AI assistant', link: '/guide/ai-assistant' },
           ],
         },
         {

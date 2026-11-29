@@ -33,5 +33,6 @@ Each action opens a window with the list of steps on the side and the current st
 | <Icon name="key" /> Create SMTP credentials | Credentials for an application to send as one address | `smtp:manage` |
 | <Icon name="robot" /> Create an API or MCP token | Scoped access for a script or an AI agent | `tokens:manage` |
 | <Icon name="users" /> Add a team member | Invites a colleague with a role | `members:manage` |
+| <Icon name="sparkles" /> Set up the AI assistant | Provider, API key, model loaded from the provider, activation | `settings:manage` |
 
 Applying DNS changes never overwrites existing records, and no action creates paid cloud resources.

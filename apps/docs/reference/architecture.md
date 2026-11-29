@@ -8,8 +8,10 @@ apps/
   web/            Next.js administration UI (Mantine, Tailwind, next-intl, TanStack Query)
   mcp/            MCP server (STDIO + Streamable HTTP), thin client of the REST API
   smtp-gateway/   SMTP submission server (smtp-server), thin client of the internal API
+  docs/           This documentation site (VitePress)
 packages/
-  shared/              Enums, scopes, presets, shared payload types, MCP tool catalogue
+  shared/              Enums, scopes, presets, shared payload types, MCP tool names
+  agent-tools/         REST client and tool catalogue shared by the MCP server and the AI assistant
   provider-contracts/  Provider interfaces, capabilities, normalized errors
   core/                Provider-independent domain logic (crypto, DNS, permissions, MIME, routing, SSRF, webhooks)
   providers/           Adapters: email, storage, DNS and mailbox providers + registry
@@ -26,7 +28,8 @@ deploy/coolify/        Coolify-ready compose file
   same-origin proxy, MCP tools are authenticated REST calls made with the agent's token, and the
   SMTP gateway delegates authentication and submission to internal API endpoints. The same
   `PermissionEvaluator` therefore authorizes a click in the dashboard, an MCP tool call and an SMTP
-  `MAIL FROM`.
+  `MAIL FROM`. The in-app [AI assistant](../guide/ai-assistant) follows the same rule: it runs the
+  MCP tool catalogue against the REST API with a short-lived token carrying the member's own scopes.
 * **Provider independence.** Core services only know the interfaces of
   `packages/provider-contracts`. A provider is a `ProviderDefinition` (configuration schema, form
   fields, secret fields, limitations) whose `create()` returns an instance exposing optional

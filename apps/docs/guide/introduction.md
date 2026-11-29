@@ -43,3 +43,4 @@ Everything lives inside a **workspace**. A workspace has members, and each membe
 - [Install Relaynest](./installation) on your machine or server.
 - Follow the [quick start](./quick-start) to send and receive your first message.
 - Use [quick actions](./quick-actions) in the app for guided, step-by-step setup.
+- Ask the [AI assistant](./ai-assistant) when you are unsure what to do next.
