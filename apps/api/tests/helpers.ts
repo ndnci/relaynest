@@ -11,6 +11,9 @@ import EmailIdentity from '#models/email_identity'
 import ProviderConnection from '#models/provider_connection'
 
 const TABLES = [
+  'ai_messages',
+  'ai_conversations',
+  'ai_provider_connections',
   'audit_logs',
   'provider_events',
   'incoming_events',
