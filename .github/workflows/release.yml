@@ -1,6 +1,7 @@
 name: Publish images
 
 # Builds the Relaynest images and publishes them to GitHub Container Registry:
+#   ghcr.io/<owner>/relaynest                 all-in-one (every service + PostgreSQL + Redis)
 #   ghcr.io/<owner>/relaynest-api, relaynest-web, relaynest-mcp, relaynest-smtp-gateway
 # Tags: `edge` for main, `x.y.z`, `x.y`, `x` and `latest` for version tags (v1.2.3).
 on:
@@ -19,7 +20,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [api, web, mcp, smtp-gateway]
+        include:
+          - { target: all-in-one, image: relaynest }
+          - { target: api, image: relaynest-api }
+          - { target: web, image: relaynest-web }
+          - { target: mcp, image: relaynest-mcp }
+          - { target: smtp-gateway, image: relaynest-smtp-gateway }
     steps:
       - uses: actions/checkout@v4
       - uses: docker/setup-qemu-action@v3
@@ -32,9 +38,9 @@ jobs:
       - id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ghcr.io/${{ github.repository_owner }}/relaynest-${{ matrix.target }}
+          images: ghcr.io/${{ github.repository_owner }}/${{ matrix.image }}
           labels: |
-            org.opencontainers.image.title=relaynest-${{ matrix.target }}
+            org.opencontainers.image.title=${{ matrix.image }}
             org.opencontainers.image.description=Relaynest ${{ matrix.target }} — open-source email infrastructure control plane
             org.opencontainers.image.licenses=MIT
           tags: |

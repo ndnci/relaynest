@@ -1,0 +1,21 @@
+#!/command/with-contenv sh
+# Waits for PostgreSQL and Redis, creates the database if needed, runs migrations.
+set -eu
+. /usr/local/lib/relaynest/env.sh
+export PGPASSWORD="$DB_PASSWORD"
+
+i=0
+until pg_isready -q -h 127.0.0.1 -U "$DB_USER" -d postgres; do
+  i=$((i + 1)); [ "$i" -lt 120 ] || { echo "[relaynest] PostgreSQL did not start" >&2; exit 1; }
+  sleep 0.5
+done
+i=0
+until [ "$(redis-cli -h 127.0.0.1 ping 2>/dev/null)" = "PONG" ]; do
+  i=$((i + 1)); [ "$i" -lt 120 ] || { echo "[relaynest] Redis did not start" >&2; exit 1; }
+  sleep 0.5
+done
+
+if [ "$(psql -h 127.0.0.1 -U "$DB_USER" -d postgres -tAc "select 1 from pg_database where datname = '$DB_DATABASE'")" != "1" ]; then
+  createdb -h 127.0.0.1 -U "$DB_USER" "$DB_DATABASE"
+fi
+cd /app/api && s6-setuidgid node node ace.js migration:run --force

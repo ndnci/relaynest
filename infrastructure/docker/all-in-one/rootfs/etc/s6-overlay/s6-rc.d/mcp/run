@@ -1,0 +1,4 @@
+#!/command/with-contenv sh
+. /usr/local/lib/relaynest/env.sh
+cd /app/mcp
+MCP_PORT=3100 exec s6-setuidgid node node dist/http.js

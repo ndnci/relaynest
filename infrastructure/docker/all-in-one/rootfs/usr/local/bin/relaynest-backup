@@ -1,0 +1,17 @@
+#!/command/with-contenv sh
+# Creates /data/backups/relaynest-<timestamp>.tar.gz with a database dump, stored mail and the
+# instance secrets. Copy it off the server:  docker cp relaynest:/data/backups/<file> .
+set -eu
+. /usr/local/lib/relaynest/env.sh
+export PGPASSWORD="$DB_PASSWORD"
+name="relaynest-$(date -u +%Y%m%dT%H%M%SZ)"
+work="/data/backups/$name"
+mkdir -p "$work"
+pg_dump -h 127.0.0.1 -U "$DB_USER" -Fc "$DB_DATABASE" > "$work/postgres.dump"
+tar -C /data -czf "$work/storage.tar.gz" storage
+cp "$SECRETS_FILE" "$work/relaynest.env"
+tar -C /data/backups -czf "$work.tar.gz" "$name"
+rm -rf "$work"
+chown node:node "$work.tar.gz"
+chmod 600 "$work.tar.gz"
+echo "$work.tar.gz"

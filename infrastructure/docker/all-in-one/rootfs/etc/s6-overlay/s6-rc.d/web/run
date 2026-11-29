@@ -1,0 +1,4 @@
+#!/command/with-contenv sh
+. /usr/local/lib/relaynest/env.sh
+cd /app/web
+PORT=3000 HOSTNAME=0.0.0.0 exec s6-setuidgid node node apps/web/server.js

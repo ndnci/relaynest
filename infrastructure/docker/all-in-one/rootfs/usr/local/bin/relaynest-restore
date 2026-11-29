@@ -1,0 +1,30 @@
+#!/command/with-contenv sh
+# Restores an archive made by relaynest-backup into this container:
+#   docker cp relaynest-<timestamp>.tar.gz relaynest:/data/backups/
+#   docker exec -it relaynest relaynest-restore /data/backups/relaynest-<timestamp>.tar.gz
+set -eu
+archive="${1:?usage: relaynest-restore <archive.tar.gz> [--yes]}"
+[ -f "$archive" ] || { echo "No such file: $archive" >&2; exit 1; }
+if [ "${2:-}" != "--yes" ]; then
+  printf 'This replaces the database, stored mail and instance secrets. Type "restore" to continue: '
+  read -r answer
+  [ "$answer" = "restore" ] || { echo "Aborted"; exit 1; }
+fi
+. /usr/local/lib/relaynest/env.sh
+export PGPASSWORD="$DB_PASSWORD"
+work=$(mktemp -d /data/backups/restore.XXXXXX)
+tar -C "$work" -xzf "$archive"
+src=$(find "$work" -mindepth 1 -maxdepth 1 -type d | head -1)
+
+s6-rc -d change api worker web mcp smtp-gateway
+pg_restore -h 127.0.0.1 -U "$DB_USER" -d "$DB_DATABASE" --clean --if-exists --no-owner < "$src/postgres.dump"
+rm -rf /data/storage && tar -C /data -xzf "$src/storage.tar.gz" && chown -R node:node /data/storage
+# Keep this cluster's database password; take every other secret (master key…) from the backup.
+grep -v '^DB_PASSWORD=' "$src/relaynest.env" > "$SECRETS_FILE.new"
+grep '^DB_PASSWORD=' "$SECRETS_FILE" >> "$SECRETS_FILE.new"
+mv "$SECRETS_FILE.new" "$SECRETS_FILE" && chown node:node "$SECRETS_FILE" && chmod 600 "$SECRETS_FILE"
+rm -rf "$work"
+# The backup may predate the current schema.
+(cd /app/api && s6-setuidgid node node ace.js migration:run --force)
+s6-rc -u change user
+echo "Restore complete"

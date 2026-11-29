@@ -1,0 +1,9 @@
+#!/command/with-contenv sh
+. /usr/local/lib/relaynest/env.sh
+# A certificate dropped in /data/tls is picked up automatically.
+if [ -z "${SMTP_TLS_KEY_PATH:-}" ] && [ -f /data/tls/privkey.pem ] && [ -f /data/tls/fullchain.pem ]; then
+  export SMTP_TLS_KEY_PATH=/data/tls/privkey.pem SMTP_TLS_CERT_PATH=/data/tls/fullchain.pem
+fi
+cd /app/smtp-gateway
+SMTP_HOSTNAME="$SMTP_GATEWAY_PUBLIC_HOST" SMTP_SUBMISSION_PORT=2587 SMTP_TLS_PORT=2465 SMTP_HEALTH_PORT=8025 \
+  exec s6-setuidgid node node dist/index.js

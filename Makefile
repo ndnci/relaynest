@@ -86,6 +86,30 @@ reset: ## Stop the stack and DELETE every volume (database, mail, secrets)
 		[ "$$answer" = "yes" ] || { echo "Aborted."; exit 1; }
 	$(COMPOSE) --profile '*' down --volumes --remove-orphans
 
+##@ All-in-one image (one container with PostgreSQL and Redis)
+
+AIO_IMAGE := relaynest-all-in-one:local
+AIO_PORT ?= 3080
+
+.PHONY: aio-up
+aio-up: ## Build the all-in-one image and run it on http://localhost:3080 (AIO_PORT=…)
+	docker build --target all-in-one -t $(AIO_IMAGE) .
+	docker rm -f relaynest-aio >/dev/null 2>&1 || true
+	docker run -d --name relaynest-aio -p 127.0.0.1:$(AIO_PORT):3000 \
+		-e PUBLIC_URL=http://localhost:$(AIO_PORT) -v relaynest-aio-data:/data $(AIO_IMAGE)
+	@until [ "$$(docker inspect -f '{{.State.Health.Status}}' relaynest-aio)" = healthy ]; do sleep 3; done
+	@printf '\n$(GREEN)$(BOLD)  ✓ All-in-one container is running$(RESET)\n\n'
+	$(call url,App,http://localhost:$(AIO_PORT))
+	@printf '\n'
+
+.PHONY: aio-down
+aio-down: ## Stop the all-in-one container (the relaynest-aio-data volume is kept)
+	docker rm -f relaynest-aio
+
+.PHONY: aio-logs
+aio-logs: ## Follow the all-in-one container logs
+	docker logs -f --tail=200 relaynest-aio
+
 ##@ Development (Node on the host)
 
 .PHONY: install

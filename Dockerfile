@@ -4,6 +4,7 @@
 #   docker build --target web .           → Next.js web app
 #   docker build --target mcp .           → MCP server
 #   docker build --target smtp-gateway .  → SMTP submission gateway
+#   docker build --target all-in-one .    → everything above + PostgreSQL + Redis in one container
 
 ARG NODE_VERSION=24.12.0
 
@@ -70,3 +71,40 @@ EXPOSE 2587 2465 8025
 HEALTHCHECK --interval=15s --timeout=5s --start-period=10s --retries=5 CMD node -e "fetch('http://127.0.0.1:8025/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 ENTRYPOINT ["tini", "--", "relaynest-entrypoint"]
 CMD ["node", "dist/index.js"]
+
+# ---------------------------------------------------------------------------
+# All-in-one: every service plus PostgreSQL and Redis, supervised by s6-overlay.
+# One container, one /data volume. See docs/docker.md.
+FROM runtime AS all-in-one
+ARG S6_OVERLAY_VERSION=3.2.3.2
+ARG PG_MAJOR=18
+ARG TARGETARCH
+ENV PG_MAJOR=${PG_MAJOR} PATH=/command:/usr/lib/postgresql/${PG_MAJOR}/bin:$PATH \
+    S6_BEHAVIOUR_IF_STAGE2_FAILS=2 S6_CMD_WAIT_FOR_SERVICES_MAXTIME=0 \
+    S6_SERVICES_GRACETIME=20000
+RUN set -eux; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends curl xz-utils; \
+    case "$TARGETARCH" in amd64) s6arch=x86_64 ;; arm64) s6arch=aarch64 ;; *) echo "unsupported arch $TARGETARCH"; exit 1 ;; esac; \
+    for f in noarch "$s6arch"; do \
+      curl -fsSL "https://github.com/just-containers/s6-overlay/releases/download/v${S6_OVERLAY_VERSION}/s6-overlay-$f.tar.xz" -o /tmp/s6.tar.xz; \
+      tar -C / -Jxpf /tmp/s6.tar.xz; rm /tmp/s6.tar.xz; \
+    done; \
+    install -d /usr/share/postgresql-common/pgdg /etc/postgresql-common; \
+    curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc; \
+    echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt bookworm-pgdg main" > /etc/apt/sources.list.d/pgdg.list; \
+    echo "create_main_cluster = false" > /etc/postgresql-common/createcluster.conf; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends -o Dpkg::Options::=--force-confold "postgresql-${PG_MAJOR}" redis-server; \
+    apt-get purge -y curl xz-utils; apt-get autoremove -y; rm -rf /var/lib/apt/lists/*
+COPY --from=build --chown=node:node /out/api/node_modules /app/api/node_modules
+COPY --from=build --chown=node:node /repo/apps/api/build /app/api
+COPY --from=build --chown=node:node /repo/apps/web/.next/standalone /app/web
+COPY --from=build --chown=node:node /repo/apps/web/.next/static /app/web/apps/web/.next/static
+COPY --from=build --chown=node:node /out/mcp /app/mcp
+COPY --from=build --chown=node:node /out/smtp-gateway /app/smtp-gateway
+COPY infrastructure/docker/all-in-one/rootfs/ /
+VOLUME ["/data"]
+EXPOSE 3000 3100 2587 2465
+HEALTHCHECK --interval=20s --timeout=10s --start-period=120s --retries=5 CMD ["relaynest-healthcheck"]
+ENTRYPOINT ["/init"]

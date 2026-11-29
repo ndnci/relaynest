@@ -1,0 +1,36 @@
+#!/command/with-contenv sh
+# Prepares /data on every start: directories, instance secrets, PostgreSQL cluster.
+set -eu
+. /usr/local/lib/relaynest/env.sh
+
+mkdir -p /data/postgres /data/redis /data/storage /data/secrets /data/backups /run/postgresql
+chown postgres:postgres /data/postgres /run/postgresql
+chmod 700 /data/postgres
+chown redis:redis /data/redis
+chown node:node /data/storage /data/secrets /data/backups
+# Optional SMTP certificate, read by the gateway as the unprivileged node user.
+[ ! -d /data/tls ] || chown -R node:node /data/tls
+
+if [ ! -f "$SECRETS_FILE" ]; then
+  cd /app/api && s6-setuidgid node node ace.js relaynest:secrets --file "$SECRETS_FILE"
+fi
+if ! grep -q '^DB_PASSWORD=' "$SECRETS_FILE"; then
+  printf 'DB_PASSWORD=%s\n' "$(node -e "process.stdout.write(require('crypto').randomBytes(24).toString('hex'))")" >> "$SECRETS_FILE"
+fi
+chown node:node "$SECRETS_FILE"
+chmod 600 "$SECRETS_FILE"
+. /usr/local/lib/relaynest/env.sh
+
+if [ ! -s /data/postgres/PG_VERSION ]; then
+  echo "[relaynest] initialising the PostgreSQL ${PG_MAJOR} cluster in /data/postgres"
+  pwfile=$(mktemp)
+  printf '%s\n' "$DB_PASSWORD" > "$pwfile"
+  chown postgres "$pwfile"
+  s6-setuidgid postgres initdb -D /data/postgres --username="$DB_USER" --pwfile="$pwfile" \
+    --auth-local=scram-sha-256 --auth-host=scram-sha-256 --encoding=UTF8 --locale=C.UTF-8 > /dev/null
+  rm -f "$pwfile"
+elif [ "$(cat /data/postgres/PG_VERSION)" != "$PG_MAJOR" ]; then
+  echo "[relaynest] /data/postgres was created by PostgreSQL $(cat /data/postgres/PG_VERSION) but this image ships PostgreSQL ${PG_MAJOR}." >&2
+  echo "[relaynest] Restore a backup into a fresh volume: see docs/backup-recovery.md (all-in-one image)." >&2
+  exit 1
+fi

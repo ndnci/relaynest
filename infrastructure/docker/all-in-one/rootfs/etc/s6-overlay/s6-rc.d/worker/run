@@ -1,0 +1,4 @@
+#!/command/with-contenv sh
+. /usr/local/lib/relaynest/env.sh
+cd /app/api
+exec s6-setuidgid node node ace.js relaynest:worker

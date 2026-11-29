@@ -1,0 +1,4 @@
+#!/command/with-contenv sh
+. /usr/local/lib/relaynest/env.sh
+cd /app/api
+PORT=3333 exec s6-setuidgid node node bin/server.js

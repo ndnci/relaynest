@@ -1,0 +1,10 @@
+#!/bin/sh
+# Healthy when the API is ready (database + Redis), the web app answers and the worker is alive.
+exec node -e "
+const fs = require('fs')
+const ok = (u) => fetch(u).then((r) => r.ok).catch(() => false)
+Promise.all([ok('http://127.0.0.1:3333/health/ready'), ok('http://127.0.0.1:3000/healthz')]).then(([api, web]) => {
+  let worker = false
+  try { worker = Date.now() - fs.statSync('/tmp/relaynest-worker-heartbeat').mtimeMs < 60000 } catch {}
+  process.exit(api && web && worker ? 0 : 1)
+})"
