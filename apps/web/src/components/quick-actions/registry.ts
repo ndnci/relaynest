@@ -1,6 +1,6 @@
 import type { ComponentType } from 'react'
 import type { Scope } from '@relaynest/shared'
-import { IconAt, IconFilter, IconInbox, IconKey, IconMailForward, IconPlugConnected, IconRadar, IconRobot, IconSend, IconUserPlus, IconWorldPlus, type Icon } from '@tabler/icons-react'
+import { IconAt, IconFilter, IconInbox, IconKey, IconMailForward, IconPlugConnected, IconRadar, IconRobot, IconSend, IconSparkles, IconUserPlus, IconWorldPlus, type Icon } from '@tabler/icons-react'
 import type { QuickActionProps } from './types'
 import { CreateAddressWizard } from './actions/create-address'
 import { CreateAliasWizard } from './actions/create-alias'
@@ -12,6 +12,7 @@ import { CreateSmtpCredentialWizard } from './actions/create-smtp-credential'
 import { CreateTokenWizard } from './actions/create-token'
 import { AddMemberWizard } from './actions/add-member'
 import { SendTestEmailWizard } from './actions/send-test-email'
+import { AiSetupWizard } from '@/components/ai/ai-setup-wizard'
 
 export type QuickActionGroup = 'addresses' | 'domains' | 'access' | 'messaging' | 'assistant'
 
@@ -41,4 +42,5 @@ export const QUICK_ACTIONS: QuickAction[] = [
   { id: 'createSmtp', group: 'messaging', icon: IconKey, color: 'yellow', scope: 'smtp:manage', component: CreateSmtpCredentialWizard },
   { id: 'createToken', group: 'access', icon: IconRobot, color: 'indigo', scope: 'tokens:manage', component: CreateTokenWizard },
   { id: 'addMember', group: 'access', icon: IconUserPlus, color: 'pink', scope: 'members:manage', component: AddMemberWizard },
+  { id: 'setupAssistant', group: 'assistant', icon: IconSparkles, color: 'grape', scope: 'settings:manage', component: AiSetupWizard },
 ]

@@ -12,6 +12,7 @@ import {
 import { useSession } from '@/lib/session'
 import { api } from '@/lib/api'
 import { docsUrl } from '@/lib/docs'
+import { AssistantBubble } from '@/components/ai/assistant-bubble'
 import { QuickActionsLauncher } from '@/components/quick-actions/quick-actions-launcher'
 
 const NAV = [
@@ -120,6 +121,7 @@ export function AppFrame({ children }: { children: ReactNode }) {
         </AppShell.Section>
       </AppShell.Navbar>
       <AppShell.Main>{children}</AppShell.Main>
+      <AssistantBubble />
     </AppShell>
   )
 }

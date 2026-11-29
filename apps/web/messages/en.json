@@ -846,7 +846,8 @@
       "localization": "Language",
       "system": "System health",
       "events": "Incoming events",
-      "logs": "Audit logs"
+      "logs": "Audit logs",
+      "assistant": "AI assistant"
     },
     "workspaceName": "Workspace name",
     "slug": "Identifier",
@@ -1005,6 +1006,10 @@
       "addMember": {
         "title": "Add a team member",
         "description": "Invite a colleague and choose what they can do."
+      },
+      "setupAssistant": {
+        "title": "Set up the AI assistant",
+        "description": "Connect OpenAI, Anthropic, OpenRouter, DeepSeek or another provider and pick a model."
       }
     },
     "createAddress": {
@@ -1297,6 +1302,132 @@
         "viewer": "Read-only access."
       },
       "added": "{email} was added to the workspace."
+    }
+  },
+  "assistant": {
+    "title": "Assistant",
+    "openBubble": "Open the assistant",
+    "closeBubble": "Close the assistant",
+    "model": "Model",
+    "history": "Conversations",
+    "newChat": "New conversation",
+    "noHistory": "No conversation yet.",
+    "noModels": "No model found",
+    "welcome": "Ask anything about your email setup, or ask me to do something for you. I can look up your domains, addresses and messages, and prepare changes that you approve before they run.",
+    "suggestions": {
+      "setup": "What should I set up first?",
+      "dns": "Are my domains' DNS records correct?",
+      "address": "Create the address support@ on my first domain",
+      "unread": "Summarize my unread emails"
+    },
+    "placeholder": "Message the assistant",
+    "placeholderPending": "Approve or decline above, or write to cancel",
+    "send": "Send",
+    "stop": "Stop",
+    "thinking": "Thinking",
+    "awaitingApproval": "Waiting for your approval",
+    "declined": "Declined",
+    "approvalTitle": "Approval needed",
+    "approvalText": "The assistant wants to make these changes. Nothing happens until you approve.",
+    "approve": "Approve",
+    "decline": "Decline",
+    "destructive": "Irreversible",
+    "disclaimer": "Answers come from the AI provider configured for this workspace and can be wrong.",
+    "guide": {
+      "title": "Let's set up the assistant",
+      "askAdmin": "The assistant is not ready in this workspace yet. Ask a workspace administrator to set it up in Settings, AI assistant.",
+      "noProvider": "The assistant uses an AI model from a provider you choose. Connect one with an API key, then pick a model: it takes about a minute.",
+      "examples": {
+        "openai": "OpenAI: GPT models",
+        "anthropic": "Anthropic: Claude models",
+        "openrouter": "OpenRouter: hundreds of models with one key",
+        "deepseek": "DeepSeek: low-cost models"
+      },
+      "setUp": "Set up the assistant",
+      "noActive": "Providers are connected, but none is active. Choose which one the assistant should use.",
+      "chooseActive": "Choose the active provider",
+      "checkFailed": "The connection “{name}” failed its last check, so the assistant cannot answer. Check the API key or endpoint:",
+      "fixConnection": "Fix the connection",
+      "noModel": "Almost there: choose the model the assistant should use. The list comes from your provider.",
+      "chooseModel": "Choose a model",
+      "noModels": "The provider returned no chat model"
+    },
+    "setup": {
+      "title": "Set up the AI assistant",
+      "submit": "Save and activate",
+      "steps": {
+        "provider": "Provider",
+        "credentials": "Credentials",
+        "model": "Model",
+        "review": "Review"
+      },
+      "descriptions": {
+        "provider": "Which AI service",
+        "credentials": "API key and endpoint",
+        "model": "Which model answers",
+        "review": "Check and save"
+      },
+      "help": {
+        "provider": "The assistant works with any of these providers. You can add more later and switch between them.",
+        "credentials": "Paste an API key created in the provider's console. It is encrypted and never shown again.",
+        "model": "Load the models your key can use, then pick one. The list always comes from the provider."
+      },
+      "providerHints": {
+        "openai": "GPT models",
+        "anthropic": "Claude models",
+        "openrouter": "Many providers with one key",
+        "deepseek": "DeepSeek chat models",
+        "mistral": "Mistral and Codestral",
+        "google": "Gemini models",
+        "groq": "Fast open models",
+        "openai-compatible": "Ollama, LM Studio, vLLM, LiteLLM"
+      },
+      "chooseProviderFirst": "Choose a provider first.",
+      "credentialsFirst": "Enter the credentials first.",
+      "getKey": "Create an API key in your {provider} account:",
+      "name": "Connection name",
+      "baseUrl": "Base URL",
+      "baseUrlHint": "The OpenAI-compatible API root, usually ending in /v1. Private network addresses must be allowed with ALLOW_PRIVATE_NETWORK_TARGETS or SSRF_ALLOWED_HOSTS.",
+      "apiKey": "API key",
+      "apiKeyHint": "Required.",
+      "apiKeyOptional": "Optional for local servers.",
+      "keyNote": "Stored encrypted. Only administrators can change it.",
+      "loadModels": "Load available models",
+      "reloadModels": "Reload models",
+      "modelsFailed": "Could not load the models",
+      "noModels": "The provider returned no chat model for this key.",
+      "model": "Model",
+      "modelCount": "{count, plural, one {# model available} other {# models available}}",
+      "modelPlaceholder": "Search a model",
+      "noModelMatch": "No model matches",
+      "keySet": "Set",
+      "keyNone": "None",
+      "dataNote": "When members use the assistant, their messages and the workspace data the assistant looks up are sent to this provider.",
+      "done": "“{name}” is connected and active.",
+      "doneHint": "Every member of the workspace can now open the assistant from the button in the corner of the screen.",
+      "openAssistant": "Open the assistant"
+    },
+    "settings": {
+      "title": "AI assistant",
+      "description": "Connect the AI model provider used by the assistant. Members chat with it from the floating button; actions that change data always ask for approval.",
+      "add": "Add a provider",
+      "setUp": "Set up the assistant",
+      "emptyTitle": "No AI provider yet",
+      "emptyText": "Connect OpenAI, Anthropic, OpenRouter, DeepSeek or any OpenAI-compatible endpoint to enable the assistant.",
+      "active": "Active",
+      "activate": "Make active",
+      "activated": "The assistant now uses this provider.",
+      "defaultModel": "Default model",
+      "chooseModel": "Choose a model",
+      "noModels": "No model found",
+      "checked": "Checked {when}",
+      "replaceKey": "Replace key",
+      "newKey": "New API key",
+      "deleteTitle": "Delete this provider?",
+      "deleteText": "The assistant will stop using “{name}”. Conversations are kept.",
+      "noPermission": "Only workspace administrators can configure the AI assistant.",
+      "privacyTitle": "What is shared with the provider",
+      "privacyText": "Members' messages, and the workspace data the assistant looks up for them (domains, addresses, emails), are sent to the active provider. The assistant only sees what the member can see, and every action it takes is recorded in the audit log."
     }
   }
 }

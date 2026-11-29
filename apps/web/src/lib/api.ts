@@ -55,12 +55,9 @@ export interface RequestOptions {
   headers?: Record<string, string>
 }
 
-export async function api<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  const url = new URL(`/api/v1${path}`, window.location.origin)
-  for (const [k, v] of Object.entries(options.query ?? {})) if (v !== undefined && v !== null && v !== '') url.searchParams.set(k, String(v))
-  const method = options.method ?? (options.body !== undefined ? 'POST' : 'GET')
-  const headers: Record<string, string> = { accept: 'application/json', ...options.headers }
-  if (options.body !== undefined) headers['content-type'] = 'application/json'
+async function requestHeaders(method: string, hasBody: boolean, extra?: Record<string, string>): Promise<Record<string, string>> {
+  const headers: Record<string, string> = { accept: 'application/json', ...extra }
+  if (hasBody) headers['content-type'] = 'application/json'
   const workspace = getWorkspaceId()
   if (workspace) headers['x-workspace-id'] = workspace
   if (method !== 'GET') {
@@ -69,6 +66,14 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
     const token = xsrfToken()
     if (token) headers['x-xsrf-token'] = token
   }
+  return headers
+}
+
+export async function api<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const url = new URL(`/api/v1${path}`, window.location.origin)
+  for (const [k, v] of Object.entries(options.query ?? {})) if (v !== undefined && v !== null && v !== '') url.searchParams.set(k, String(v))
+  const method = options.method ?? (options.body !== undefined ? 'POST' : 'GET')
+  const headers = await requestHeaders(method, options.body !== undefined, options.headers)
   const res = await fetch(url, { method, headers, credentials: 'same-origin', body: options.body !== undefined ? JSON.stringify(options.body) : undefined })
   if (res.status === 204) return undefined as T
   const type = res.headers.get('content-type') ?? ''
@@ -82,4 +87,28 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
 
 export function downloadUrl(path: string) {
   return `/api/v1${path}`
+}
+
+/** POSTs a JSON body and calls `onEvent` for each server-sent event (one JSON object per `data:` line). */
+export async function apiStream<E>(path: string, body: unknown, onEvent: (event: E) => void, signal?: AbortSignal): Promise<void> {
+  const headers = await requestHeaders('POST', true, { accept: 'text/event-stream' })
+  const res = await fetch(`/api/v1${path}`, { method: 'POST', headers, credentials: 'same-origin', body: JSON.stringify(body), signal })
+  if (!res.ok || !res.body) {
+    const payload = (res.headers.get('content-type') ?? '').includes('json') ? await res.json() : null
+    const errors: ApiErrorItem[] = (payload as { errors?: ApiErrorItem[] } | null)?.errors ?? [{ code: 'http_error', message: `HTTP ${res.status}` }]
+    throw new ApiError(errors[0]?.message ?? `HTTP ${res.status}`, res.status, errors)
+  }
+  const reader = res.body.pipeThrough(new TextDecoderStream()).getReader()
+  let buffer = ''
+  while (true) {
+    const { value, done } = await reader.read()
+    if (done) break
+    buffer += value
+    let index: number
+    while ((index = buffer.indexOf('\n\n')) >= 0) {
+      const chunk = buffer.slice(0, index)
+      buffer = buffer.slice(index + 2)
+      for (const line of chunk.split('\n')) if (line.startsWith('data:')) onEvent(JSON.parse(line.slice(5).trim()) as E)
+    }
+  }
 }

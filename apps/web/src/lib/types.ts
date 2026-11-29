@@ -281,3 +281,40 @@ export interface AuditEntry {
   ip: string | null
   createdAt: string
 }
+
+export interface AiProviderDefinition {
+  key: string
+  displayName: string
+  protocol: 'openai' | 'anthropic'
+  defaultBaseUrl: string | null
+  baseUrlRequired: boolean
+  apiKeyRequired: boolean
+  keyUrl: string | null
+  docsUrl: string
+}
+
+export interface AiConnection {
+  id: string
+  providerKey: string
+  providerName: string
+  name: string
+  baseUrl: string | null
+  hasApiKey: boolean
+  defaultModel: string | null
+  isActive: boolean
+  status: 'unknown' | 'healthy' | 'failing'
+  statusMessage: string | null
+  lastCheckedAt: string | null
+}
+
+export interface AiModel {
+  id: string
+  label: string
+}
+
+export interface AiStatus {
+  state: 'ready' | 'no_provider' | 'no_active' | 'check_failed' | 'no_model'
+  provider: { id: string; name: string; providerKey: string; model: string | null; statusMessage: string | null } | null
+  canManage: boolean
+  canChat: boolean
+}

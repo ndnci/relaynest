@@ -1,12 +1,13 @@
 'use client'
 import { Suspense, useState } from 'react'
-import { useRouter, useSearchParams } from 'next/navigation'
+import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
 import { useForm } from '@mantine/form'
 import { ActionIcon, Alert, Badge, Button, Card, Code, Group, Pagination, PasswordInput, Select, SimpleGrid, Stack, Switch, Table, Tabs, Text, TextInput, Title } from '@mantine/core'
 import { IconRefresh, IconTrash } from '@tabler/icons-react'
 import { WORKSPACE_ROLES } from '@relaynest/shared'
 import { PageHeader } from '@/components/page-header'
+import { AssistantSettings } from '@/components/ai/assistant-settings'
 import { EmptyState, QueryState } from '@/components/query-state'
 import { StatusBadge } from '@/components/status-badge'
 import { confirmAction } from '@/components/confirm'
@@ -231,15 +232,19 @@ function IncomingEvents() {
 function Settings() {
   const t = useTranslations('settings')
   const params = useSearchParams()
+  const router = useRouter()
+  const pathname = usePathname()
+  const tab = params.get('tab') ?? 'general'
   return (
     <>
       <PageHeader title={t('title')} description={t('description')} docsPath="guide/team" />
-      <Tabs defaultValue={params.get('tab') ?? 'general'} keepMounted={false}>
+      <Tabs value={tab} onChange={(v) => v && router.replace(`${pathname}?tab=${v}`, { scroll: false })} keepMounted={false}>
         <Tabs.List mb="md">
-          {['general', 'members', 'security', 'localization', 'system', 'events', 'logs'].map((k) => <Tabs.Tab key={k} value={k}>{t(`tabs.${k}`)}</Tabs.Tab>)}
+          {['general', 'members', 'assistant', 'security', 'localization', 'system', 'events', 'logs'].map((k) => <Tabs.Tab key={k} value={k}>{t(`tabs.${k}`)}</Tabs.Tab>)}
         </Tabs.List>
         <Tabs.Panel value="general"><General /></Tabs.Panel>
         <Tabs.Panel value="members"><Members /></Tabs.Panel>
+        <Tabs.Panel value="assistant"><AssistantSettings /></Tabs.Panel>
         <Tabs.Panel value="security"><Security /></Tabs.Panel>
         <Tabs.Panel value="localization"><Localization /></Tabs.Panel>
         <Tabs.Panel value="system"><SystemTab /></Tabs.Panel>
