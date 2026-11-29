@@ -46,6 +46,8 @@ jobs:
         run: cp .env.test.example .env.test && node ace test
       - name: Web build
         run: pnpm --filter @relaynest/web build
+      - name: Documentation build
+        run: pnpm --filter @relaynest/docs build
 
   e2e:
     runs-on: ubuntu-latest

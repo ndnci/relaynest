@@ -101,6 +101,10 @@ infra: ## Start only PostgreSQL, Redis and Mailpit for `make dev`
 dev: infra ## Run every app in watch mode on the host
 	$(PNPM) dev
 
+.PHONY: docs
+docs: ## Serve the documentation site with hot reload (http://localhost:5174/relaynest/)
+	$(PNPM) --filter @relaynest/docs dev
+
 .PHONY: worker
 worker: ## Run the background worker on the host
 	$(PNPM) --filter @relaynest/api worker
