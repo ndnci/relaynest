@@ -51,14 +51,33 @@ decide (local disk, Amazon S3, Cloudflare R2, any S3-compatible service).
 
 ## Quick start
 
+One container, one volume — every service plus PostgreSQL and Redis:
+
+```bash
+docker run -d --name relaynest --restart unless-stopped \
+  -p 3000:3000 -p 3100:3100 -p 587:2587 -p 465:2465 \
+  -e PUBLIC_URL=http://localhost:3000 \
+  -v relaynest-data:/data \
+  ghcr.io/ndnci/relaynest:latest
+```
+
+Open <http://localhost:3000> and create the first account (it becomes the workspace owner). In
+production set `PUBLIC_URL` to your HTTPS domain and put a reverse proxy in front of port 3000.
+The master key is generated into `/data` on first start — **back it up** with
+`docker exec relaynest relaynest-backup` (see [Backup and recovery](https://ndnci.github.io/relaynest/deploy/backup-recovery)).
+
+**Coolify:** create a *Docker Image* resource with `ghcr.io/ndnci/relaynest:latest`, expose port
+3000, mount a volume at `/data` and set `PUBLIC_URL`
+([guide](https://ndnci.github.io/relaynest/deploy/production#coolify)).
+
+### Run from source
+
 ```bash
 git clone https://github.com/ndnci/relaynest.git && cd relaynest
 make up        # or: docker compose up --build
 ```
 
-Open <http://relaynest.localhost> and create the first account (it becomes the workspace owner).
-Instance secrets (master key, app key, internal token) are generated on first start into the
-`secrets` volume — **back it up** (see [Backup and recovery](https://ndnci.github.io/relaynest/deploy/backup-recovery)).
+Open <http://relaynest.localhost> and create the first account.
 
 Local URLs (`*.localhost` always resolves to your machine, no hosts file needed):
 
@@ -73,12 +92,14 @@ Port 80 already taken? Set `PROXY_PORT` in `.env`. Other port conflicts (`5432`,
 are configurable there too. Run `make` to list every shortcut (`make down`, `make logs s=api`,
 `make ps`, tests, backups…).
 
-### Install from published images (VPS, Coolify…)
+### Advanced: separate images
 
-Images are published to GitHub Container Registry on every release:
+For managed PostgreSQL/Redis, replicas or independent updates, every service also ships as its own
+image (GitHub Container Registry, `linux/amd64` and `linux/arm64`):
 
 | Image | Purpose |
 | --- | --- |
+| `ghcr.io/ndnci/relaynest` | All-in-one image used in the quick start |
 | `ghcr.io/ndnci/relaynest-api` | API (and background worker with `node ace.js relaynest:worker`) |
 | `ghcr.io/ndnci/relaynest-web` | Web interface |
 | `ghcr.io/ndnci/relaynest-mcp` | MCP server (Streamable HTTP, or STDIO with `node dist/stdio.js`) |
@@ -91,7 +112,7 @@ curl -o .env https://raw.githubusercontent.com/ndnci/relaynest/main/.env.example
 docker compose -f docker-compose.prod.yml up -d
 ```
 
-**Coolify:** create a *Docker Compose* resource and paste
+**Coolify with separate images:** create a *Docker Compose* resource and paste
 [`deploy/coolify/docker-compose.yml`](deploy/coolify/docker-compose.yml) — Coolify generates the
 database password and HTTPS domains. Details in [Production deployment](https://ndnci.github.io/relaynest/deploy/production).
 

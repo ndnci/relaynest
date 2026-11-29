@@ -8,9 +8,48 @@ A complete backup has **three parts**. Missing any of them loses data.
 | Object storage | `storage-data` volume (local) or your S3/R2 bucket | Raw messages and attachments |
 | Instance secrets | `secrets` volume (`relaynest.env`) or your `.env` | **`RELAYNEST_MASTER_KEY` decrypts every provider credential and webhook secret.** Without it, the database backup is useless for those secrets. |
 
+With the all-in-one image, all three live in the `/data` volume.
+
 Store the master key separately from the database backup (password manager, KMS, offline copy).
 
-## Back up
+## All-in-one image
+
+Everything is in the `/data` volume. Create a consistent archive (database dump, stored messages
+and secrets) and copy it off the server:
+
+```bash
+docker exec relaynest relaynest-backup
+# → /data/backups/relaynest-20260101T030000Z.tar.gz
+docker cp relaynest:/data/backups/relaynest-20260101T030000Z.tar.gz /srv/backups/
+```
+
+Schedule it with cron on the host. Do not copy the raw `/data/postgres` directory of a running
+container: use the archive.
+
+To restore, into the same container or a fresh one started with an empty volume:
+
+```bash
+docker cp relaynest-20260101T030000Z.tar.gz relaynest:/data/backups/
+docker exec -it relaynest relaynest-restore /data/backups/relaynest-20260101T030000Z.tar.gz
+```
+
+It asks for confirmation (or pass `--yes`), stops the application services, restores the database,
+stored messages and secrets (keeping the container's own database password), runs migrations and
+starts everything again.
+
+### Moving between the all-in-one and separate images
+
+Both formats contain the same `postgres.dump`, `storage.tar.gz` and `relaynest.env`:
+
+* **All-in-one → separate images:** extract the archive and use the directory with
+  `infrastructure/scripts/db-restore.sh` as described below (remove the `DB_PASSWORD` line from
+  `relaynest.env` first).
+* **Separate images → all-in-one:** archive a backup directory with
+  `tar -czf relaynest-backup.tar.gz -C backups <directory>` and restore it with `relaynest-restore`.
+
+## Separate images
+
+### Back up
 
 ```bash
 sh infrastructure/scripts/db-backup.sh docker-compose.prod.yml /srv/backups/$(date +%F)
@@ -20,7 +59,7 @@ The script writes `postgres.dump` (pg_dump custom format), `storage.tar.gz` (loc
 `relaynest.env` (secrets, `0600`). Schedule it with cron and copy the result off the server. For S3/R2
 storage, enable bucket versioning or replication instead of archiving the volume.
 
-## Restore
+### Restore
 
 1. Install Relaynest on the new server with the same `RELAYNEST_VERSION`.
 2. Restore the secrets **first** (same master key), e.g.:

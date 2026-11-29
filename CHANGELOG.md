@@ -4,6 +4,18 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- All-in-one image `ghcr.io/ndnci/relaynest`: every service plus PostgreSQL 18 and Redis in one
+  container with a single `/data` volume, supervised by s6-overlay, with `relaynest-backup` and
+  `relaynest-restore` helpers. It is now the recommended installation; the separate images remain
+  available for advanced deployments.
+- `make aio-up`, `make aio-down` and `make aio-logs`.
+
+### Fixed
+- The worker now stops immediately on `SIGTERM` instead of waiting for its SQS polling delay.
+
 ## [1.0.0] — 2026-11-27
 
 ### Added

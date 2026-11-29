@@ -17,7 +17,7 @@ packages/
   providers/           Adapters: email, storage, DNS and mailbox providers + registry
   config/              Shared ESLint configuration
 e2e/                   End-to-end workflow tests (Vitest) and UI tests (Playwright)
-infrastructure/        Docker entrypoint and operational scripts
+infrastructure/        Docker entrypoint, all-in-one image services (s6-overlay) and operational scripts
 deploy/coolify/        Coolify-ready compose file
 ```
 
@@ -38,6 +38,10 @@ deploy/coolify/        Coolify-ready compose file
   registering it in `packages/providers/src/registry.ts`.
 * **The worker is a separate process built from the API code base**, so that jobs reuse the same
   services without duplicating logic. It runs as its own container (`worker`).
+* **Two packagings of the same code.** The all-in-one image runs every process, PostgreSQL and
+  Redis in one container under s6-overlay, wired over the loopback interface; the separate images
+  run one process per container. Both are built from the same Dockerfile stages, so behaviour is
+  identical.
 
 ## Provider model
 
