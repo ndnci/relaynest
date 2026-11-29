@@ -21,7 +21,7 @@ at rest and never returned to the browser.
 | Capability | SES | Resend | Mailgun | Postmark | Brevo | Cloudflare | Generic SMTP | Generic webhook |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Send | <Yes/> (API, raw MIME) | <Yes/> | <Yes/> (raw MIME) | <Yes/> | <Yes/> | <Yes/> (beta) | <Yes/> (raw MIME) | <No/> |
-| Native scheduling | — (Relaynest scheduler) | <Yes/> | <Yes/> | <No/> | <Yes/> | <No/> | <No/> | <No/> |
+| Native scheduling | <No/> (Relaynest scheduler instead) | <Yes/> | <Yes/> | <No/> | <Yes/> | <No/> | <No/> | <No/> |
 | Receive | <Yes/> S3 + SNS + SQS | <Yes/> webhook + raw download | <Yes/> routes (raw MIME) | <Yes/> webhook (RawEmail) | <Yes/> inbound parsing (no raw MIME) | <Yes/> Email Worker (raw MIME) | <No/> | <Yes/> raw MIME |
 | Domain verification | <Yes/> Easy DKIM + MAIL FROM | <Yes/> | <Yes/> | <Yes/> (account token) | <Yes/> | <No/> | <No/> | <No/> |
 | Delivery / bounce events | <Yes/> configuration set, SNS and SQS | <Yes/> Svix webhooks | <Yes/> signed webhooks | <Yes/> webhooks (basic auth) | <Yes/> webhooks (bearer) | <No/> | <No/> | <No/> |
