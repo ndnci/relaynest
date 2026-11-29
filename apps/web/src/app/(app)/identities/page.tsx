@@ -108,7 +108,7 @@ export default function IdentitiesPage() {
 
   return (
     <>
-      <PageHeader title={t('title')} description={t('description')} />
+      <PageHeader title={t('title')} description={t('description')} docsPath="guide/addresses" />
       <IdentityModal opened={identityOpened} onClose={identityModal.close} />
       <AliasModal opened={aliasOpened} onClose={aliasModal.close} />
       <RuleModal opened={ruleOpened} onClose={ruleModal.close} />

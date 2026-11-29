@@ -57,7 +57,7 @@ export default function StoragePage() {
   const run = useApiMutation(() => api<{ deletedMessages: number; deletedAttachments: number; purged: number }>('/retention/run', { method: 'POST' }), { invalidate: [['storage']], success: t('retentionRan') })
   return (
     <>
-      <PageHeader title={t('title')} description={t('description')} />
+      <PageHeader title={t('title')} description={t('description')} docsPath="guide/storage" />
       <PolicyModal opened={opened} onClose={modal.close} />
       <QueryState query={query}>
         {(s) => (

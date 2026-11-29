@@ -49,7 +49,7 @@ export default function McpPage() {
 
   return (
     <>
-      <PageHeader title={t('title')} description={t('description')} actions={admin && <Button leftSection={<IconPlus size={16} />} onClick={modal.open}>{t('createToken')}</Button>} />
+      <PageHeader title={t('title')} description={t('description')} docsPath="guide/mcp" actions={admin && <Button leftSection={<IconPlus size={16} />} onClick={modal.open}>{t('createToken')}</Button>} />
       <Modal opened={opened} onClose={modal.close} title={t('createToken')} size="lg">
         <form onSubmit={form.onSubmit((v) => create.mutate(v))}>
           <Stack>

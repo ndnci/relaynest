@@ -87,7 +87,7 @@ export default function SmtpPage() {
 
   return (
     <>
-      <PageHeader title={t('title')} description={t('description')} actions={can('smtp:manage') && <Button leftSection={<IconPlus size={16} />} onClick={modal.open}>{t('create')}</Button>} />
+      <PageHeader title={t('title')} description={t('description')} docsPath="guide/smtp" actions={can('smtp:manage') && <Button leftSection={<IconPlus size={16} />} onClick={modal.open}>{t('create')}</Button>} />
       <CreateModal opened={opened} onClose={modal.close} />
       <Modal opened={Boolean(testing)} onClose={() => { setTesting(null); setTestResult(null); setPassword('') }} title={t('testTitle')}>
         <Stack>

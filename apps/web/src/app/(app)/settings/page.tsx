@@ -233,7 +233,7 @@ function Settings() {
   const params = useSearchParams()
   return (
     <>
-      <PageHeader title={t('title')} description={t('description')} />
+      <PageHeader title={t('title')} description={t('description')} docsPath="guide/team" />
       <Tabs defaultValue={params.get('tab') ?? 'general'} keepMounted={false}>
         <Tabs.List mb="md">
           {['general', 'members', 'security', 'localization', 'system', 'events', 'logs'].map((k) => <Tabs.Tab key={k} value={k}>{t(`tabs.${k}`)}</Tabs.Tab>)}

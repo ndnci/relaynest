@@ -46,7 +46,8 @@
     "download": "Download",
     "loading": "Loading…",
     "unknown": "Unknown",
-    "iUnderstand": "I have stored it safely"
+    "iUnderstand": "I have stored it safely",
+    "openDocs": "Open the documentation for this page"
   },
   "nav": {
     "overview": "Overview",
@@ -64,7 +65,8 @@
     "workspace": "Workspace",
     "toggle": "Toggle navigation",
     "toggleTheme": "Toggle light/dark theme",
-    "role": "Role: {role}"
+    "role": "Role: {role}",
+    "documentation": "Documentation"
   },
   "auth": {
     "loginTitle": "Sign in",

@@ -95,7 +95,7 @@ function Inbox() {
 
   return (
     <>
-      <PageHeader title={t('title')} description={t('description')} actions={can('messages:send') && <Button leftSection={<IconPencil size={16} />} onClick={() => setCompose({ kind: 'new' })}>{t('compose')}</Button>} />
+      <PageHeader title={t('title')} description={t('description')} docsPath="guide/inbox" actions={can('messages:send') && <Button leftSection={<IconPencil size={16} />} onClick={() => setCompose({ kind: 'new' })}>{t('compose')}</Button>} />
       <ComposeModal mode={compose} onClose={() => setCompose(null)} />
       <Drawer opened={Boolean(threadId)} onClose={() => setThreadId(null)} title={thread.data?.subject ?? t('thread')} position="right" size="lg">
         <Stack gap="xs">{(thread.data?.messages ?? []).map((m) => (

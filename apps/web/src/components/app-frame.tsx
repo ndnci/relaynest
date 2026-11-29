@@ -7,10 +7,11 @@ import { useQueryClient } from '@tanstack/react-query'
 import { ActionIcon, AppShell, Burger, Center, Group, Loader, Menu, NavLink, ScrollArea, Select, Text, Tooltip, useMantineColorScheme, UnstyledButton, Avatar } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import {
-  IconLayoutDashboard, IconWorldWww, IconAt, IconInbox, IconKey, IconPlugConnected, IconDatabase, IconRobot, IconSettings, IconSun, IconMoon, IconLogout, IconMailFast, IconChevronDown,
+  IconLayoutDashboard, IconWorldWww, IconAt, IconInbox, IconKey, IconPlugConnected, IconDatabase, IconRobot, IconSettings, IconSun, IconMoon, IconLogout, IconMailFast, IconChevronDown, IconBook, IconExternalLink,
 } from '@tabler/icons-react'
 import { useSession } from '@/lib/session'
 import { api } from '@/lib/api'
+import { docsUrl } from '@/lib/docs'
 import { QuickActionsLauncher } from '@/components/quick-actions/quick-actions-launcher'
 
 const NAV = [
@@ -91,6 +92,7 @@ export function AppFrame({ children }: { children: ReactNode }) {
                 <Menu.Label>{session.user.email}</Menu.Label>
                 <Menu.Label>{t('role', { role: workspace.role })}</Menu.Label>
                 <Menu.Item component={Link} href="/settings" leftSection={<IconSettings size={14} />}>{t('settings')}</Menu.Item>
+                <Menu.Item component="a" href={docsUrl()} target="_blank" rel="noreferrer" leftSection={<IconBook size={14} />} rightSection={<IconExternalLink size={12} />}>{t('documentation')}</Menu.Item>
                 <Menu.Item color="red" leftSection={<IconLogout size={14} />} onClick={logout}>{t('logout')}</Menu.Item>
               </Menu.Dropdown>
             </Menu>
@@ -113,7 +115,8 @@ export function AppFrame({ children }: { children: ReactNode }) {
           ))}
         </AppShell.Section>
         <AppShell.Section>
-          <Text size="xs" c="dimmed" px="sm">Relaynest 1.0</Text>
+          <NavLink component="a" href={docsUrl()} target="_blank" rel="noreferrer" label={t('documentation')} leftSection={<IconBook size={18} stroke={1.6} />} rightSection={<IconExternalLink size={14} />} style={{ borderRadius: 'var(--mantine-radius-md)' }} />
+          <Text size="xs" c="dimmed" px="sm" mt={6}>Relaynest 1.0</Text>
         </AppShell.Section>
       </AppShell.Navbar>
       <AppShell.Main>{children}</AppShell.Main>

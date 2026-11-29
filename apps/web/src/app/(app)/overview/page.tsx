@@ -43,7 +43,7 @@ export default function OverviewPage() {
   const query = useApiQuery<Overview>(['overview'], '/overview', { refetchInterval: 30_000 })
   return (
     <>
-      <PageHeader title={t('title')} description={t('description')} />
+      <PageHeader title={t('title')} description={t('description')} docsPath="guide/quick-start" />
       <QueryState query={query}>
         {(o) => (
           <Stack gap="lg">

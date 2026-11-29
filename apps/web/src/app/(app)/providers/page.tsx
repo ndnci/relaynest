@@ -28,7 +28,7 @@ export default function ProvidersPage() {
   const test = useApiMutation((id: string) => api<{ ok: boolean; message?: string }>(`/providers/${id}/test`, { method: 'POST' }), { invalidate: [['providers']] })
   return (
     <>
-      <PageHeader title={t('title')} description={t('description')} actions={can('providers:manage') && <Button leftSection={<IconPlus size={16} />} onClick={() => setAdding(true)}>{t('add', { kind: t(`kinds.${kind}`) })}</Button>} />
+      <PageHeader title={t('title')} description={t('description')} docsPath="guide/providers" actions={can('providers:manage') && <Button leftSection={<IconPlus size={16} />} onClick={() => setAdding(true)}>{t('add', { kind: t(`kinds.${kind}`) })}</Button>} />
       <AddProviderModal kind={kind} opened={adding} onClose={() => setAdding(false)} />
       <Tabs value={kind} onChange={(v) => v && setKind(v as ProviderDefinition['kind'])}>
         <Tabs.List mb="md">{KINDS.map((k) => { const KindIcon = KIND_ICONS[k]; return <Tabs.Tab key={k} value={k} leftSection={<KindIcon size={16} />}>{t(`kinds.${k}`)}</Tabs.Tab> })}</Tabs.List>

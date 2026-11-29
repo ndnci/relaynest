@@ -76,7 +76,7 @@ export default function MailboxesPage() {
 
   return (
     <>
-      <PageHeader title={t('title')} description={t('description')} actions={admin && <Button leftSection={<IconPlus size={16} />} onClick={modal.open}>{t('create')}</Button>} />
+      <PageHeader title={t('title')} description={t('description')} docsPath="guide/mailboxes" actions={admin && <Button leftSection={<IconPlus size={16} />} onClick={modal.open}>{t('create')}</Button>} />
       <CreateMailboxModal opened={opened} onClose={modal.close} />
       <QueryState query={query} isEmpty={(d) => d.length === 0} empty={<Card><EmptyState icon={<IconInbox size={24} />} title={t('emptyTitle')} description={t('emptyText')} /></Card>}>
         {(rows) => (

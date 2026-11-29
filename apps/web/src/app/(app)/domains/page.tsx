@@ -20,7 +20,7 @@ export default function DomainsPage() {
   const add = can('domains:write') ? <Button component={Link} href="/domains/new" leftSection={<IconPlus size={16} />}>{t('add')}</Button> : null
   return (
     <>
-      <PageHeader title={t('title')} description={t('description')} actions={add} />
+      <PageHeader title={t('title')} description={t('description')} docsPath="guide/domains" actions={add} />
       <Card p={0}>
         <QueryState query={query} isEmpty={(d) => d.length === 0} empty={<EmptyState icon={<IconWorldWww size={24} />} title={t('emptyTitle')} description={t('emptyText')} action={add} />}>
           {(domains) => (
