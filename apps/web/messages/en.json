@@ -149,6 +149,7 @@
     "description": "Health and activity of your email infrastructure.",
     "gettingStarted": "Get started",
     "gettingStartedText": "Connect an email provider, add a domain (ideally a dedicated subdomain), then create identities and mailboxes.",
+    "stepNumber": "Step {step}",
     "stepProvider": "Connect a provider",
     "stepDomain": "Add a domain",
     "stepIdentity": "Create an identity",

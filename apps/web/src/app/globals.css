@@ -30,3 +30,63 @@ body {
 .rn-mail-html table {
   max-width: 100%;
 }
+
+/* Clickable surfaces: cards and rows that react to hover, focus and selection. */
+.rn-card-interactive {
+  display: block;
+  width: 100%;
+  text-align: left;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    transform 150ms ease,
+    background-color 150ms ease;
+}
+.rn-card-interactive:hover {
+  border-color: var(--mantine-color-nest-4);
+  box-shadow: 0 6px 18px -8px rgba(53, 99, 214, 0.35);
+  transform: translateY(-2px);
+}
+.rn-card-interactive:active {
+  transform: translateY(0);
+}
+.rn-card-interactive:focus-visible {
+  outline: 2px solid var(--mantine-color-nest-5);
+  outline-offset: 2px;
+}
+.rn-card-interactive[data-selected] {
+  border-color: var(--mantine-color-nest-6);
+  background-color: var(--mantine-color-nest-light);
+}
+[data-mantine-color-scheme='dark'] .rn-card-interactive:hover {
+  border-color: var(--mantine-color-nest-6);
+  box-shadow: 0 6px 18px -8px rgba(0, 0, 0, 0.7);
+}
+
+.rn-row-interactive {
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+.rn-row-interactive:hover {
+  background-color: var(--mantine-color-default-hover);
+}
+.rn-row-interactive:focus-visible {
+  outline: 2px solid var(--mantine-color-nest-5);
+  outline-offset: -2px;
+}
+.rn-row-interactive[data-selected] {
+  background-color: var(--mantine-color-nest-light);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rn-card-interactive,
+  .rn-row-interactive {
+    transition: none;
+  }
+  .rn-card-interactive:hover {
+    transform: none;
+  }
+}

@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { Anchor, Badge, Card, Group, SimpleGrid, Stack, Table, Text, ThemeIcon, Title, Alert } from '@mantine/core'
 import { BarChart } from '@mantine/charts'
-import { IconAlertTriangle, IconArrowDownLeft, IconArrowUpRight, IconAt, IconMailFast, IconWorldWww, IconDatabase } from '@tabler/icons-react'
+import { IconAlertTriangle, IconArrowDownLeft, IconArrowUpRight, IconAt, IconChevronRight, IconPlugConnected, IconMailFast, IconWorldWww, IconDatabase } from '@tabler/icons-react'
 import { PageHeader } from '@/components/page-header'
 import { QueryState } from '@/components/query-state'
 import { StatusBadge } from '@/components/status-badge'
@@ -48,14 +48,28 @@ export default function OverviewPage() {
         {(o) => (
           <Stack gap="lg">
             {o.counts.domains === 0 && (
-              <Alert color="nest" title={t('gettingStarted')}>
-                <Text size="sm">{t('gettingStartedText')}</Text>
-                <Group mt="sm" gap="md">
-                  <Anchor component={Link} href="/providers" size="sm">1. {t('stepProvider')}</Anchor>
-                  <Anchor component={Link} href="/domains/new" size="sm">2. {t('stepDomain')}</Anchor>
-                  <Anchor component={Link} href="/identities" size="sm">3. {t('stepIdentity')}</Anchor>
-                </Group>
-              </Alert>
+              <Card>
+                <Title order={4}>{t('gettingStarted')}</Title>
+                <Text size="sm" c="dimmed" mb="md">{t('gettingStartedText')}</Text>
+                <SimpleGrid cols={{ base: 1, sm: 3 }}>
+                  {[
+                    { href: '/providers', icon: IconPlugConnected, label: t('stepProvider') },
+                    { href: '/domains/new', icon: IconWorldWww, label: t('stepDomain') },
+                    { href: '/identities', icon: IconAt, label: t('stepIdentity') },
+                  ].map((step, index) => (
+                    <Card key={step.href} component={Link} href={step.href} className="rn-card-interactive" padding="md">
+                      <Group wrap="nowrap" gap="sm">
+                        <ThemeIcon variant="light" size={36} radius="md"><step.icon size={20} /></ThemeIcon>
+                        <Stack gap={0} className="min-w-0">
+                          <Text size="xs" c="dimmed" fw={600}>{t('stepNumber', { step: index + 1 })}</Text>
+                          <Text size="sm" fw={600}>{step.label}</Text>
+                        </Stack>
+                        <IconChevronRight size={16} style={{ marginLeft: 'auto', flexShrink: 0 }} />
+                      </Group>
+                    </Card>
+                  ))}
+                </SimpleGrid>
+              </Card>
             )}
             {o.pipeline.deadEvents > 0 && (
               <Alert color="red" icon={<IconAlertTriangle size={18} />} title={t('deadEvents', { count: o.pipeline.deadEvents })}>

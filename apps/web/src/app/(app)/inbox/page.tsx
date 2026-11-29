@@ -63,7 +63,7 @@ function Inbox() {
         {(res) => (
           <Stack gap={0}>
             {res.data.map((m) => (
-              <UnstyledButton key={m.id} onClick={() => open(m)} p="sm" style={{ borderBottom: '1px solid var(--mantine-color-default-border)', background: selected === m.id ? 'var(--mantine-color-default-hover)' : undefined }}>
+              <UnstyledButton key={m.id} onClick={() => open(m)} p="sm" className="rn-row-interactive" data-selected={selected === m.id || undefined} style={{ borderBottom: '1px solid var(--mantine-color-default-border)' }}>
                 <Group justify="space-between" wrap="nowrap" gap="xs">
                   <Text size="sm" fw={m.isRead ? 400 : 700} truncate>{m.direction === 'outbound' ? t('toPrefix', { to: m.to?.join(', ') ?? '' }) : m.fromName || m.fromAddress}</Text>
                   <Text size="xs" c="dimmed" className="shrink-0">{fromNow(m.receivedAt ?? m.sentAt ?? m.createdAt)}</Text>
@@ -100,7 +100,7 @@ function Inbox() {
       <Drawer opened={Boolean(threadId)} onClose={() => setThreadId(null)} title={thread.data?.subject ?? t('thread')} position="right" size="lg">
         <Stack gap="xs">{(thread.data?.messages ?? []).map((m) => (
           <UnstyledButton key={m.id} onClick={() => { setThreadId(null); setSelected(m.id) }}>
-            <Card p="sm"><Group justify="space-between"><Text size="sm" fw={600}>{m.fromName || m.fromAddress}</Text><Text size="xs" c="dimmed">{fromNow(m.receivedAt ?? m.sentAt ?? m.createdAt)}</Text></Group><Text size="xs" c="dimmed" lineClamp={2}>{m.snippet}</Text></Card>
+            <Card p="sm" className="rn-card-interactive"><Group justify="space-between"><Text size="sm" fw={600}>{m.fromName || m.fromAddress}</Text><Text size="xs" c="dimmed">{fromNow(m.receivedAt ?? m.sentAt ?? m.createdAt)}</Text></Group><Text size="xs" c="dimmed" lineClamp={2}>{m.snippet}</Text></Card>
           </UnstyledButton>
         ))}</Stack>
       </Drawer>
