@@ -1,0 +1,36 @@
+{
+  "name": "@relaynest/agent-tools",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Relaynest tool catalogue shared by the MCP server and the in-app AI assistant",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "dev": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint src",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "zod": "^4.3.0"
+  },
+  "devDependencies": {
+    "@relaynest/config": "workspace:*",
+    "@types/node": "^24.0.0",
+    "eslint": "^10.15.0",
+    "typescript": "~5.9.3",
+    "vitest": "^5.1.0"
+  }
+}

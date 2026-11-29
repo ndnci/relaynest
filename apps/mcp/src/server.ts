@@ -1,5 +1,5 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
-import type { RelaynestApi, TokenInfo } from './api-client.js'
+import type { RelaynestApi, TokenInfo } from '@relaynest/agent-tools'
 import { registerTools } from './tools.js'
 
 export const SERVER_INFO = { name: 'relaynest', version: '1.0.0' }

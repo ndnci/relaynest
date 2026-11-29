@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
-import { RelaynestApi } from './api-client.js'
+import { RelaynestApi } from '@relaynest/agent-tools'
 import { createMcpServer } from './server.js'
 
 /**

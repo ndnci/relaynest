@@ -50,6 +50,9 @@ importers:
       '@japa/api-client':
         specifier: ^3.2.1
         version: 3.2.1(@japa/assert@4.2.0(@japa/runner@5.4.0))(@japa/runner@5.4.0)
+      '@relaynest/agent-tools':
+        specifier: workspace:*
+        version: link:../../packages/agent-tools
       '@relaynest/core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -165,6 +168,9 @@ importers:
       '@modelcontextprotocol/sdk':
         specifier: ^1.32.0
         version: 1.32.2(zod@4.6.7)
+      '@relaynest/agent-tools':
+        specifier: workspace:*
+        version: link:../../packages/agent-tools
       '@relaynest/shared':
         specifier: workspace:*
         version: link:../../packages/shared
@@ -330,6 +336,28 @@ importers:
       nodemailer:
         specifier: ^10.6.0
         version: 10.6.1
+      typescript:
+        specifier: ~5.9.3
+        version: 5.9.3
+      vitest:
+        specifier: ^5.1.0
+        version: 5.1.2(@types/node@24.19.4)(vite@8.4.0(@types/node@24.19.4)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.34))(yaml@2.9.1))
+
+  packages/agent-tools:
+    dependencies:
+      zod:
+        specifier: ^4.3.0
+        version: 4.6.7
+    devDependencies:
+      '@relaynest/config':
+        specifier: workspace:*
+        version: link:../config
+      '@types/node':
+        specifier: ^24.0.0
+        version: 24.19.4
+      eslint:
+        specifier: ^10.15.0
+        version: 10.15.0(jiti@2.7.0)
       typescript:
         specifier: ~5.9.3
         version: 5.9.3

@@ -1,6 +1,6 @@
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js'
-import { RelaynestApi, RelaynestApiError, type TokenInfo } from './api-client.js'
+import { RelaynestApi, RelaynestApiError, type TokenInfo } from '@relaynest/agent-tools'
 import { createMcpServer } from './server.js'
 
 /**

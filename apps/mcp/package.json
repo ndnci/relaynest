@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.0",
+    "@relaynest/agent-tools": "workspace:*",
     "@relaynest/shared": "workspace:*",
     "zod": "^4.3.0"
   },

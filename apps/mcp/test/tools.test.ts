@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { TOOLS, registerTools } from '../src/tools.js'
-import type { RelaynestApi } from '../src/api-client.js'
+import type { RelaynestApi } from '@relaynest/agent-tools'
 
 const REQUIRED = [
   'list_domains', 'get_domain', 'check_domain_dns', 'get_domain_dns_records', 'get_domain_status',
