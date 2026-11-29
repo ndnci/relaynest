@@ -15,7 +15,8 @@ export default class ApiToken extends AppBaseModel {
   declare name: string
 
   @column()
-  declare kind: 'mcp' | 'api'
+  /** `ai` tokens are short-lived, created by the in-app assistant for one turn. */
+  declare kind: 'mcp' | 'api' | 'ai'
 
   @column()
   declare publicId: string

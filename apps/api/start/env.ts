@@ -74,4 +74,6 @@ export default await Env.create(new URL('../', import.meta.url), {
   /** `open` lets anyone create an account (first user always allowed); `closed` requires an invitation. */
   SIGNUP_MODE: Env.schema.enum.optional(['open', 'closed'] as const),
   DNS_RESOLVERS: Env.schema.string.optional(),
+  /** Documentation linked by the AI assistant. Defaults to the public documentation site. */
+  DOCS_URL: Env.schema.string.optional(),
 })

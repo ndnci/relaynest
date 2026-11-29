@@ -10,6 +10,7 @@ export default class TokensController {
     ctx.permissions.require('tokens:manage')
     const rows = await ApiToken.query()
       .where('workspaceId', ctx.principal!.workspaceId)
+      .whereNot('kind', 'ai')
       .orderBy('createdAt', 'desc')
     return rows.map(presentToken)
   }

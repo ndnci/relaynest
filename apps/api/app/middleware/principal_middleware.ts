@@ -25,10 +25,12 @@ export default class PrincipalMiddleware {
       ctx.actorLabel = `token:${token.name}`
       const tool = ctx.request.header('x-relaynest-mcp-tool')
       if (tool && /^[a-z_]{1,64}$/.test(tool)) {
-        ctx.actorLabel = `mcp:${token.name}`
+        // The in-app assistant uses the same tools as MCP clients, through its own short-lived tokens.
+        const assistant = token.kind === 'ai'
+        ctx.actorLabel = assistant ? token.name : `mcp:${token.name}`
         await audit({
           workspaceId: token.workspaceId,
-          action: 'mcp.tool_call',
+          action: assistant ? 'ai.tool_call' : 'mcp.tool_call',
           targetType: 'mcp_tool',
           targetId: tool,
           principal: ctx.principal,

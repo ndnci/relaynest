@@ -16,9 +16,24 @@ export default class DevelopmentSeeder extends BaseSeeder {
     const email = 'dev@relaynest.localhost'
     if (await User.findBy('email', email)) return
     await db.transaction(async (trx) => {
-      const user = await User.create({ email, fullName: 'Development user', password: 'relaynest-dev-password', isActive: true, locale: 'en' }, { client: trx })
-      const workspace = await Workspace.create({ name: 'Development', slug: `development-${user.id.slice(0, 6)}`, settings: {} }, { client: trx })
-      await WorkspaceMember.create({ workspaceId: workspace.id, userId: user.id, role: 'owner' }, { client: trx })
+      const user = await User.create(
+        {
+          email,
+          fullName: 'Development user',
+          password: 'relaynest-dev-password',
+          isActive: true,
+          locale: 'en',
+        },
+        { client: trx }
+      )
+      const workspace = await Workspace.create(
+        { name: 'Development', slug: `development-${user.id.slice(0, 6)}`, settings: {} },
+        { client: trx }
+      )
+      await WorkspaceMember.create(
+        { workspaceId: workspace.id, userId: user.id, role: 'owner' },
+        { client: trx }
+      )
     })
   }
 }

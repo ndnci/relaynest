@@ -61,6 +61,7 @@
     "@adonisjs/session": "^8.4.0",
     "@adonisjs/shield": "^9.0.1",
     "@japa/api-client": "^3.2.1",
+    "@relaynest/agent-tools": "workspace:*",
     "@relaynest/core": "workspace:*",
     "@relaynest/provider-contracts": "workspace:*",
     "@relaynest/providers": "workspace:*",

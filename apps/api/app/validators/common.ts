@@ -267,3 +267,36 @@ export const smtpInternalSubmitValidator = vine.create({
   envelopeRecipients: vine.array(vine.string().maxLength(320)).minLength(1).maxLength(100),
   rawBase64: vine.string(),
 })
+
+export const aiConnectionCreateValidator = vine.create({
+  providerKey: vine.string().trim().maxLength(40),
+  name: vine.string().trim().minLength(1).maxLength(120),
+  apiKey: vine.string().trim().maxLength(500).nullable().optional(),
+  baseUrl: vine.string().trim().maxLength(500).nullable().optional(),
+  defaultModel: vine.string().trim().maxLength(200).nullable().optional(),
+})
+
+export const aiConnectionUpdateValidator = vine.create({
+  name: vine.string().trim().minLength(1).maxLength(120).optional(),
+  apiKey: vine.string().trim().maxLength(500).nullable().optional(),
+  baseUrl: vine.string().trim().maxLength(500).nullable().optional(),
+  defaultModel: vine.string().trim().maxLength(200).nullable().optional(),
+})
+
+export const aiDraftModelsValidator = vine.create({
+  providerKey: vine.string().trim().maxLength(40),
+  apiKey: vine.string().trim().maxLength(500).nullable().optional(),
+  baseUrl: vine.string().trim().maxLength(500).nullable().optional(),
+  /** Reuse the stored key of this connection when no new key is typed. */
+  connectionId: uuid().optional(),
+})
+
+export const aiChatValidator = vine.create({
+  conversationId: uuid().optional(),
+  message: vine.string().trim().maxLength(8000).optional(),
+  model: vine.string().trim().maxLength(200).optional(),
+  approvals: vine
+    .array(vine.object({ toolCallId: vine.string().maxLength(120), approved: vine.boolean() }))
+    .maxLength(20)
+    .optional(),
+})
