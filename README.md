@@ -1,6 +1,15 @@
-# Relaynest
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-dark.png">
+    <img src="docs/assets/logo-light.png" alt="Relaynest" width="320">
+  </picture>
+</p>
 
-**Open-source, self-hostable, provider-agnostic email infrastructure control plane.**
+<p align="center"><strong>Open-source, self-hostable, provider-agnostic email infrastructure control plane.</strong></p>
+
+<p align="center">
+  <img src="docs/assets/screenshots/presentation.png" alt="Relaynest in light and dark mode" width="100%">
+</p>
 
 Relaynest manages email domains, identities, aliases, mailboxes, SMTP credentials, incoming
 messages, storage and email providers from one interface — and exposes them to AI agents through
@@ -24,6 +33,25 @@ decide (local disk, Amazon S3, Cloudflare R2, any S3-compatible service).
                   │ DNS checks · retention · SQS     │
                   └──────────────────────────────────┘
 ```
+
+## Screenshots
+
+Screenshots follow your GitHub theme (light or dark).
+
+<table>
+  <tr>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/identities-dark.png"><img src="docs/assets/screenshots/identities-light.png" alt="Email identities"></picture><p align="center"><sub><b>Email identities</b></sub></p></td>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/domain-dark.png"><img src="docs/assets/screenshots/domain-light.png" alt="Domain DNS records"></picture><p align="center"><sub><b>Domain DNS records</b></sub></p></td>
+  </tr>
+  <tr>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/providers-dark.png"><img src="docs/assets/screenshots/providers-light.png" alt="Providers"></picture><p align="center"><sub><b>Providers</b></sub></p></td>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/smtp-dark.png"><img src="docs/assets/screenshots/smtp-light.png" alt="SMTP credentials"></picture><p align="center"><sub><b>SMTP credentials</b></sub></p></td>
+  </tr>
+  <tr>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/quick-actions-dark.png"><img src="docs/assets/screenshots/quick-actions-light.png" alt="Quick actions"></picture><p align="center"><sub><b>Quick actions</b></sub></p></td>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/overview-dark.png"><img src="docs/assets/screenshots/overview-light.png" alt="Overview"></picture><p align="center"><sub><b>Overview</b></sub></p></td>
+  </tr>
+</table>
 
 ## Highlights
 
