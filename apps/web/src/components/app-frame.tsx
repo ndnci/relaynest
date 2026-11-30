@@ -14,6 +14,7 @@ import { api } from '@/lib/api'
 import { docsUrl } from '@/lib/docs'
 import { AssistantBubble } from '@/components/ai/assistant-bubble'
 import { QuickActionsLauncher } from '@/components/quick-actions/quick-actions-launcher'
+import { BrandWordmark } from '@/components/brand'
 
 const NAV = [
   { href: '/overview', key: 'overview', icon: IconLayoutDashboard },
@@ -66,9 +67,9 @@ export function AppFrame({ children }: { children: ReactNode }) {
         <Group h="100%" px="md" justify="space-between" wrap="nowrap">
           <Group gap="sm" wrap="nowrap">
             <Burger opened={opened} onClick={toggle} hiddenFrom="sm" size="sm" aria-label={t('toggle')} />
-            <Text fw={750} size="lg" component={Link} href="/overview">
-              relay<Text span c="nest.6" inherit>nest</Text>
-            </Text>
+            <Link href="/overview" aria-label="Relaynest" style={{ color: 'inherit', textDecoration: 'none' }}>
+              <BrandWordmark />
+            </Link>
           </Group>
           <Group gap="xs" wrap="nowrap">
             <QuickActionsLauncher />

@@ -1,5 +1,6 @@
 import { Center, Paper, Stack, Text, Title } from '@mantine/core'
 import type { ReactNode } from 'react'
+import { BrandLogo } from './brand'
 
 export function AuthCard({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {
   return (
@@ -7,9 +8,9 @@ export function AuthCard({ title, subtitle, children }: { title: string; subtitl
       <Paper withBorder shadow="sm" p="xl" w="100%" maw={420}>
         <Stack gap="lg">
           <Stack gap={4}>
-            <Text fw={750} size="xl">
-              relay<Text span c="nest.6" inherit>nest</Text>
-            </Text>
+            <Center mb="sm">
+              <BrandLogo height={84} />
+            </Center>
             <Title order={3}>{title}</Title>
             {subtitle && <Text size="sm" c="dimmed">{subtitle}</Text>}
           </Stack>
