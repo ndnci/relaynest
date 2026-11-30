@@ -46,6 +46,7 @@ CMD ["node", "bin/server.js"]
 FROM runtime AS web
 COPY --from=build --chown=node:node /repo/apps/web/.next/standalone ./
 COPY --from=build --chown=node:node /repo/apps/web/.next/static ./apps/web/.next/static
+COPY --from=build --chown=node:node /repo/apps/web/public ./apps/web/public
 USER node
 ENV HOSTNAME=0.0.0.0 PORT=3000
 EXPOSE 3000
@@ -101,6 +102,7 @@ COPY --from=build --chown=node:node /out/api/node_modules /app/api/node_modules
 COPY --from=build --chown=node:node /repo/apps/api/build /app/api
 COPY --from=build --chown=node:node /repo/apps/web/.next/standalone /app/web
 COPY --from=build --chown=node:node /repo/apps/web/.next/static /app/web/apps/web/.next/static
+COPY --from=build --chown=node:node /repo/apps/web/public /app/web/apps/web/public
 COPY --from=build --chown=node:node /out/mcp /app/mcp
 COPY --from=build --chown=node:node /out/smtp-gateway /app/smtp-gateway
 COPY infrastructure/docker/all-in-one/rootfs/ /
