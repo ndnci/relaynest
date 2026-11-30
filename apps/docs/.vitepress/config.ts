@@ -13,14 +13,14 @@ export default defineConfig({
   cleanUrls: true,
   lastUpdated: true,
   head: [
-    ['link', { rel: 'icon', type: 'image/svg+xml', href: `${base}logo.svg` }],
+    ['link', { rel: 'icon', type: 'image/png', href: `${base}icon.png` }],
     ['meta', { name: 'theme-color', content: '#3563d6' }],
     ['meta', { property: 'og:type', content: 'website' }],
     ['meta', { property: 'og:title', content: 'Relaynest documentation' }],
     ['meta', { property: 'og:description', content: 'Self-hostable, provider-agnostic email infrastructure.' }],
   ],
   themeConfig: {
-    logo: '/logo.svg',
+    logo: { light: '/mark-light.png', dark: '/mark-dark.png', alt: 'Relaynest' },
     siteTitle: 'Relaynest',
     nav: [
       { text: 'Guide', link: '/guide/introduction', activeMatch: '/guide/' },

@@ -6,7 +6,8 @@ hero:
   text: Your email infrastructure, one control plane
   tagline: Self-hostable and provider-agnostic. Manage domains, addresses, mailboxes, SMTP credentials and incoming mail across the providers you choose, with guided flows, an MCP server and an AI assistant.
   image:
-    src: /logo.svg
+    light: /logo-light.png
+    dark: /logo-dark.png
     alt: Relaynest
   actions:
     - theme: brand
