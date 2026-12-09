@@ -20,7 +20,8 @@ const read = (locale: string, file: string) =>
   flatten(JSON.parse(readFileSync(join(app.languageFilesPath(), locale, file), 'utf8')) as Tree)
 
 /** `{name}` placeholders (the API messages use no plural or select). */
-const placeholders = (message: string) => [...message.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort()
+const placeholders = (message: string) =>
+  [...message.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort()
 
 test.group('API language files', () => {
   test('one folder per supported locale', ({ assert }) => {
