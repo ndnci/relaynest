@@ -1,0 +1,24 @@
+{
+  "shared": {
+    "messages": {
+      "required": "Kolom {field} wajib diisi.",
+      "email": "Kolom {field} harus berupa alamat email yang valid.",
+      "minLength": "Kolom {field} harus memiliki minimal {min} karakter.",
+      "maxLength": "Kolom {field} tidak boleh lebih dari {max} karakter.",
+      "uuid": "Kolom {field} harus berupa pengenal yang valid.",
+      "enum": "{field} yang dipilih tidak valid.",
+      "regex": "Format kolom {field} tidak valid.",
+      "url": "Kolom {field} harus berupa URL yang valid.",
+      "number": "Kolom {field} harus berupa angka.",
+      "boolean": "Kolom {field} harus true atau false.",
+      "array": "Kolom {field} harus berupa daftar.",
+      "array.minLength": "Kolom {field} harus berisi minimal {min} item.",
+      "array.maxLength": "Kolom {field} tidak boleh berisi lebih dari {max} item.",
+      "min": "Kolom {field} minimal harus {min}.",
+      "max": "Kolom {field} tidak boleh lebih besar dari {max}.",
+      "literal": "Kolom {field} harus {expectedValue}.",
+      "object": "Kolom {field} harus berupa objek.",
+      "record": "Kolom {field} harus berupa objek."
+    }
+  }
+}
