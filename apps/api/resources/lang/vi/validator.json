@@ -1,0 +1,24 @@
+{
+  "shared": {
+    "messages": {
+      "required": "Trường {field} là bắt buộc.",
+      "email": "Trường {field} phải là địa chỉ email hợp lệ.",
+      "minLength": "Trường {field} phải có ít nhất {min} ký tự.",
+      "maxLength": "Trường {field} không được vượt quá {max} ký tự.",
+      "uuid": "Trường {field} phải là mã định danh hợp lệ.",
+      "enum": "Giá trị đã chọn cho {field} không hợp lệ.",
+      "regex": "Định dạng của trường {field} không hợp lệ.",
+      "url": "Trường {field} phải là URL hợp lệ.",
+      "number": "Trường {field} phải là số.",
+      "boolean": "Trường {field} phải là true hoặc false.",
+      "array": "Trường {field} phải là một danh sách.",
+      "array.minLength": "Trường {field} phải chứa ít nhất {min} mục.",
+      "array.maxLength": "Trường {field} không được chứa quá {max} mục.",
+      "min": "Trường {field} phải ít nhất là {min}.",
+      "max": "Trường {field} không được lớn hơn {max}.",
+      "literal": "Trường {field} phải là {expectedValue}.",
+      "object": "Trường {field} phải là một đối tượng.",
+      "record": "Trường {field} phải là một đối tượng."
+    }
+  }
+}

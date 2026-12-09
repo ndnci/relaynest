@@ -1,0 +1,24 @@
+{
+  "shared": {
+    "messages": {
+      "required": "Pole {field} jest wymagane.",
+      "email": "Pole {field} musi być prawidłowym adresem e-mail.",
+      "minLength": "Pole {field} musi mieć co najmniej {min} znaków.",
+      "maxLength": "Pole {field} nie może przekraczać {max} znaków.",
+      "uuid": "Pole {field} musi być prawidłowym identyfikatorem.",
+      "enum": "Wybrana wartość pola {field} jest nieprawidłowa.",
+      "regex": "Format pola {field} jest nieprawidłowy.",
+      "url": "Pole {field} musi być prawidłowym adresem URL.",
+      "number": "Pole {field} musi być liczbą.",
+      "boolean": "Pole {field} musi mieć wartość prawda lub fałsz.",
+      "array": "Pole {field} musi być listą.",
+      "array.minLength": "Pole {field} musi zawierać co najmniej {min} elementów.",
+      "array.maxLength": "Pole {field} nie może zawierać więcej niż {max} elementów.",
+      "min": "Pole {field} musi mieć wartość co najmniej {min}.",
+      "max": "Pole {field} nie może być większe niż {max}.",
+      "literal": "Pole {field} musi mieć wartość {expectedValue}.",
+      "object": "Pole {field} musi być obiektem.",
+      "record": "Pole {field} musi być obiektem."
+    }
+  }
+}

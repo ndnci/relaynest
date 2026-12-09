@@ -31,11 +31,19 @@ Run the worker with `pnpm --filter @relaynest/api worker`.
 
 Before opening a pull request: `pnpm lint && pnpm typecheck && pnpm test`.
 
+## Translations
+
+The UI and the API error messages ship in 18 languages. The translations were written with an AI
+assistant and are not all reviewed by native speakers yet: fixes to `apps/web/messages/<code>.json`
+and `apps/api/resources/lang/<code>/*.json` are very welcome. To add a language, copy the English
+files, translate the values and register the code in `apps/web/src/i18n/config.ts` and
+`apps/api/config/i18n.ts`.
+
 ## Conventions
 
 * Conventional Commits in English (`feat:`, `fix:`, `docs:`…). No `Co-Authored-By` or generated-by
   trailers.
-* New UI strings go to `apps/web/messages/en.json`; new API error codes to
-  `apps/api/resources/lang/en/errors.json`.
+* New UI strings go to `apps/web/messages/<locale>.json` and new API error codes to
+  `apps/api/resources/lang/<locale>/errors.json`, in **every** locale (the tests check it).
 * Database changes: new migration files only.
 * Providers: see [Providers](apps/docs/guide/providers.md#adding-a-provider). Capabilities must be honest.

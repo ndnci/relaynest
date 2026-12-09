@@ -3,7 +3,7 @@ import i18nManager from '@adonisjs/i18n/services/main'
 import type { HttpContext } from '@adonisjs/core/http'
 import type { NextFn } from '@adonisjs/core/types/http'
 
-/** Picks the response language from Accept-Language (English is the only shipped locale). */
+/** Picks the response language from Accept-Language; the web UI sends the language chosen there. */
 export default class DetectLocaleMiddleware {
   protected getRequestLocale(ctx: HttpContext) {
     const userLanguages = ctx.request.languages()

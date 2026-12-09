@@ -38,6 +38,14 @@ Everything lives inside a **workspace**. A workspace has members, and each membe
 - It never overwrites existing DNS records. Conflicts are shown for you to resolve.
 - It does not pretend an API provider offers IMAP. Real IMAP comes from a mailbox provider.
 
+## Languages
+
+The web interface and the API error messages are available in English, Arabic (right-to-left),
+Chinese (Simplified), Dutch, French, German, Hindi, Indonesian, Italian, Japanese, Korean, Polish,
+Portuguese (Brazil), Russian, Spanish, Turkish, Ukrainian and Vietnamese. Relaynest follows the
+browser language until you pick one in <UiPath :items="['Settings', 'Language']" />. The API
+answers in the language of the `Accept-Language` header. This documentation is in English only.
+
 ## Next steps
 
 - [Install Relaynest](./installation) on your machine or server.

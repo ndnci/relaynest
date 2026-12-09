@@ -1,0 +1,24 @@
+{
+  "shared": {
+    "messages": {
+      "required": "{field} は必須です。",
+      "email": "{field} は有効なメールアドレスである必要があります。",
+      "minLength": "{field} は {min} 文字以上である必要があります。",
+      "maxLength": "{field} は {max} 文字以内である必要があります。",
+      "uuid": "{field} は有効な識別子である必要があります。",
+      "enum": "選択された {field} は無効です。",
+      "regex": "{field} の形式が無効です。",
+      "url": "{field} は有効な URL である必要があります。",
+      "number": "{field} は数値である必要があります。",
+      "boolean": "{field} は true または false である必要があります。",
+      "array": "{field} はリストである必要があります。",
+      "array.minLength": "{field} には {min} 件以上の項目が必要です。",
+      "array.maxLength": "{field} の項目は {max} 件以内である必要があります。",
+      "min": "{field} は {min} 以上である必要があります。",
+      "max": "{field} は {max} 以下である必要があります。",
+      "literal": "{field} は {expectedValue} である必要があります。",
+      "object": "{field} はオブジェクトである必要があります。",
+      "record": "{field} はオブジェクトである必要があります。"
+    }
+  }
+}

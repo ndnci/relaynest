@@ -15,7 +15,7 @@ import { showSecretOnce } from '@/components/secret-once'
 import { useApiMutation, useApiQuery } from '@/lib/hooks'
 import { useSession } from '@/lib/session'
 import { api } from '@/lib/api'
-import { locales } from '@/i18n/config'
+import { LOCALES, locales } from '@/i18n/config'
 import { setLocale } from '@/app/actions/locale'
 import type { AuditEntry, Paginated } from '@/lib/types'
 import { formatDate, fromNow } from '@/lib/format'
@@ -124,11 +124,11 @@ function Security() {
 function Localization() {
   const t = useTranslations('settings')
   const locale = useLocale()
-  const router = useRouter()
   return (
     <Card maw={520}>
       <Stack>
-        <Select label={t('language')} data={locales.map((l) => ({ value: l, label: t(`languages.${l}`) }))} value={locale} allowDeselect={false} onChange={async (v) => { if (v) { await setLocale(v); router.refresh() } }} />
+        {/* A full reload also switches the text direction (Arabic) and relative-date language. */}
+        <Select label={t('language')} data={locales.map((l) => ({ value: l, label: LOCALES[l].label }))} value={locale} allowDeselect={false} searchable onChange={async (v) => { if (v) { await setLocale(v); window.location.reload() } }} />
         <Text size="xs" c="dimmed">{t('languageHint')}</Text>
       </Stack>
     </Card>

@@ -57,6 +57,8 @@ export interface RequestOptions {
 
 async function requestHeaders(method: string, hasBody: boolean, extra?: Record<string, string>): Promise<Record<string, string>> {
   const headers: Record<string, string> = { accept: 'application/json', ...extra }
+  // API errors follow the language chosen in the UI, not only the browser's.
+  if (typeof document !== 'undefined' && document.documentElement.lang) headers['accept-language'] = document.documentElement.lang
   if (hasBody) headers['content-type'] = 'application/json'
   const workspace = getWorkspaceId()
   if (workspace) headers['x-workspace-id'] = workspace
