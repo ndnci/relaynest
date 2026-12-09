@@ -1,0 +1,24 @@
+{
+  "shared": {
+    "messages": {
+      "required": "Het veld {field} is verplicht.",
+      "email": "Het veld {field} moet een geldig e-mailadres zijn.",
+      "minLength": "Het veld {field} moet minstens {min} tekens bevatten.",
+      "maxLength": "Het veld {field} mag niet meer dan {max} tekens bevatten.",
+      "uuid": "Het veld {field} moet een geldige identificatie zijn.",
+      "enum": "De gekozen waarde voor {field} is ongeldig.",
+      "regex": "Het formaat van het veld {field} is ongeldig.",
+      "url": "Het veld {field} moet een geldige URL zijn.",
+      "number": "Het veld {field} moet een getal zijn.",
+      "boolean": "Het veld {field} moet waar of onwaar zijn.",
+      "array": "Het veld {field} moet een lijst zijn.",
+      "array.minLength": "Het veld {field} moet minstens {min} items bevatten.",
+      "array.maxLength": "Het veld {field} mag niet meer dan {max} items bevatten.",
+      "min": "Het veld {field} moet minstens {min} zijn.",
+      "max": "Het veld {field} mag niet groter zijn dan {max}.",
+      "literal": "Het veld {field} moet {expectedValue} zijn.",
+      "object": "Het veld {field} moet een object zijn.",
+      "record": "Het veld {field} moet een object zijn."
+    }
+  }
+}
