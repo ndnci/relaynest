@@ -1,0 +1,24 @@
+{
+  "shared": {
+    "messages": {
+      "required": "Das Feld {field} ist erforderlich.",
+      "email": "Das Feld {field} muss eine gültige E-Mail-Adresse sein.",
+      "minLength": "Das Feld {field} muss mindestens {min} Zeichen haben.",
+      "maxLength": "Das Feld {field} darf höchstens {max} Zeichen haben.",
+      "uuid": "Das Feld {field} muss eine gültige Kennung sein.",
+      "enum": "Der gewählte Wert für {field} ist ungültig.",
+      "regex": "Das Format des Feldes {field} ist ungültig.",
+      "url": "Das Feld {field} muss eine gültige URL sein.",
+      "number": "Das Feld {field} muss eine Zahl sein.",
+      "boolean": "Das Feld {field} muss wahr oder falsch sein.",
+      "array": "Das Feld {field} muss eine Liste sein.",
+      "array.minLength": "Das Feld {field} muss mindestens {min} Elemente enthalten.",
+      "array.maxLength": "Das Feld {field} darf höchstens {max} Elemente enthalten.",
+      "min": "Das Feld {field} muss mindestens {min} sein.",
+      "max": "Das Feld {field} darf nicht größer als {max} sein.",
+      "literal": "Das Feld {field} muss {expectedValue} sein.",
+      "object": "Das Feld {field} muss ein Objekt sein.",
+      "record": "Das Feld {field} muss ein Objekt sein."
+    }
+  }
+}
