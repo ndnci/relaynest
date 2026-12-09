@@ -221,7 +221,7 @@ export default class AdminController {
     }
     const smtpUrl = env.get('SMTP_GATEWAY_INTERNAL_URL')
     return {
-      version: process.env.RELAYNEST_VERSION ?? '1.0.0',
+      version: process.env.RELAYNEST_VERSION ?? '1.1.0',
       redis: { ok: redisOk },
       worker: heartbeat ? JSON.parse(heartbeat) : null,
       queues,

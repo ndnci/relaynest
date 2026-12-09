@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.0] — 2026-12-09
+
 ### Added
 - The web interface and the API error messages are available in 17 more languages: Arabic
   (right-to-left), Chinese (Simplified), Dutch, French, German, Hindi, Indonesian, Italian,

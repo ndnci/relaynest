@@ -408,7 +408,7 @@ export function buildOpenApiDocument() {
     openapi: '3.1.0',
     info: {
       title: 'Relaynest API',
-      version: '1.0.0',
+      version: '1.1.0',
       description: `Provider-agnostic email infrastructure control plane. Scopes: ${SCOPES.join(', ')}.`,
     },
     servers: [{ url: '/' }],
