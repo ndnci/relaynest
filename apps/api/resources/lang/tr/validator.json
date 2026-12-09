@@ -1,0 +1,24 @@
+{
+  "shared": {
+    "messages": {
+      "required": "{field} alanı zorunludur.",
+      "email": "{field} alanı geçerli bir e-posta adresi olmalıdır.",
+      "minLength": "{field} alanı en az {min} karakter içermelidir.",
+      "maxLength": "{field} alanı {max} karakteri aşmamalıdır.",
+      "uuid": "{field} alanı geçerli bir tanımlayıcı olmalıdır.",
+      "enum": "Seçilen {field} geçersiz.",
+      "regex": "{field} alanının biçimi geçersiz.",
+      "url": "{field} alanı geçerli bir URL olmalıdır.",
+      "number": "{field} alanı bir sayı olmalıdır.",
+      "boolean": "{field} alanı doğru veya yanlış olmalıdır.",
+      "array": "{field} alanı bir liste olmalıdır.",
+      "array.minLength": "{field} alanı en az {min} öğe içermelidir.",
+      "array.maxLength": "{field} alanı en fazla {max} öğe içermelidir.",
+      "min": "{field} alanı en az {min} olmalıdır.",
+      "max": "{field} alanı {max} değerinden büyük olmamalıdır.",
+      "literal": "{field} alanı {expectedValue} olmalıdır.",
+      "object": "{field} alanı bir nesne olmalıdır.",
+      "record": "{field} alanı bir nesne olmalıdır."
+    }
+  }
+}
