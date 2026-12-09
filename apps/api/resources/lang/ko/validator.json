@@ -1,0 +1,24 @@
+{
+  "shared": {
+    "messages": {
+      "required": "{field} 필드는 필수입니다.",
+      "email": "{field} 필드는 올바른 이메일 주소여야 합니다.",
+      "minLength": "{field} 필드는 {min}자 이상이어야 합니다.",
+      "maxLength": "{field} 필드는 {max}자를 넘을 수 없습니다.",
+      "uuid": "{field} 필드는 올바른 식별자여야 합니다.",
+      "enum": "선택한 {field}이(가) 올바르지 않습니다.",
+      "regex": "{field} 필드의 형식이 올바르지 않습니다.",
+      "url": "{field} 필드는 올바른 URL이어야 합니다.",
+      "number": "{field} 필드는 숫자여야 합니다.",
+      "boolean": "{field} 필드는 true 또는 false여야 합니다.",
+      "array": "{field} 필드는 목록이어야 합니다.",
+      "array.minLength": "{field} 필드에는 항목이 {min}개 이상 있어야 합니다.",
+      "array.maxLength": "{field} 필드에는 항목이 {max}개를 넘을 수 없습니다.",
+      "min": "{field} 필드는 {min} 이상이어야 합니다.",
+      "max": "{field} 필드는 {max} 이하여야 합니다.",
+      "literal": "{field} 필드는 {expectedValue}여야 합니다.",
+      "object": "{field} 필드는 객체여야 합니다.",
+      "record": "{field} 필드는 객체여야 합니다."
+    }
+  }
+}
