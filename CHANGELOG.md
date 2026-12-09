@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- The web interface and the API error messages are available in 17 more languages: Arabic
+  (right-to-left), Chinese (Simplified), Dutch, French, German, Hindi, Indonesian, Italian,
+  Japanese, Korean, Polish, Portuguese (Brazil), Russian, Spanish, Turkish, Ukrainian and
+  Vietnamese. The interface follows the browser language until one is picked in the settings.
+  The translations were written with an AI assistant; corrections are welcome.
+- Tests that fail when a locale file misses a key, loses a placeholder or breaks ICU plural syntax.
+
 ## [1.0.0] — 2026-12-09
 
 ### Added

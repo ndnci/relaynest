@@ -27,10 +27,17 @@ working on this repository. `CLAUDE.md` points here; keep this file as the singl
     `apps/web/messages/<locale>.json`.
   - API (`apps/api`): [`@adonisjs/i18n`](https://docs.adonisjs.com/guides/digging-deeper/i18n).
     Messages live in `apps/api/resources/lang/<locale>/*.json`.
-- English (`en`) is the only shipped locale for now and the default. Adding a locale must only
-  require adding message files and registering the locale code.
-- Every new UI string needs a message key. Never concatenate translated fragments; use ICU
-  placeholders.
+- Shipped locales: `en`, `ar`, `de`, `es`, `fr`, `hi`, `id`, `it`, `ja`, `ko`, `nl`, `pl`, `pt-BR`,
+  `ru`, `tr`, `uk`, `vi`, `zh-CN`, registered in `apps/web/src/i18n/config.ts` and
+  `apps/api/config/i18n.ts`. English is the default and the fallback. Arabic is right-to-left: the
+  layout sets `<html dir>` and Mantine follows it; never hard-code a physical side
+  (`margin-left`, `left:`, `text-align: left`), use logical properties instead.
+- Every new UI string needs a message key **in every locale file**: the web test
+  (`apps/web/src/i18n/messages.test.ts`) and the API test (`apps/api/tests/unit/lang_files.spec.ts`)
+  fail on any missing or extra key, lost `{placeholder}` or invalid ICU syntax. Never concatenate
+  translated fragments; use ICU placeholders. Plural branches follow `Intl.PluralRules` for each
+  language (`one`/`other` in English, `one`/`few`/`many`/`other` in Russian, six forms in Arabic,
+  `other` only in Chinese, Japanese, Korean, Indonesian and Vietnamese); `=0` is always allowed.
 
 ## Architecture guard-rails (non-negotiable)
 
