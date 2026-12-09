@@ -3,7 +3,8 @@ name: Publish images
 # Builds the Relaynest images and publishes them to GitHub Container Registry:
 #   ghcr.io/<owner>/relaynest                 all-in-one (every service + PostgreSQL + Redis)
 #   ghcr.io/<owner>/relaynest-api, relaynest-web, relaynest-mcp, relaynest-smtp-gateway
-# Tags: `edge` for main, `x.y.z`, `x.y`, `x` and `latest` for version tags (v1.2.3).
+# Tags: `edge` for main, `x.y.z`, `x.y`, `x` and `latest` for version tags (v1.2.3), `sha-<short>`.
+# Version tags also create the GitHub release from the matching CHANGELOG section.
 on:
   push:
     branches: [main]
@@ -60,3 +61,31 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha,scope=${{ matrix.target }}
           cache-to: type=gha,mode=max,scope=${{ matrix.target }}
+
+  # On a version tag, once every image is published: create the GitHub release with the matching
+  # CHANGELOG section and the list of images.
+  github-release:
+    needs: image
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Release notes
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          awk -v v="$version" '$0 ~ "^## \\[" v "\\]" {f=1; next} /^## \[/ {f=0} f' CHANGELOG.md > notes.md
+          [ -s notes.md ] || echo "See CHANGELOG.md" > notes.md
+          cat >> notes.md <<NOTES
+
+          ### Docker images
+          - \`ghcr.io/${GITHUB_REPOSITORY_OWNER}/relaynest:${version}\` — all-in-one (recommended)
+          - \`ghcr.io/${GITHUB_REPOSITORY_OWNER}/relaynest-api:${version}\` — API and worker
+          - \`ghcr.io/${GITHUB_REPOSITORY_OWNER}/relaynest-web:${version}\` — web UI
+          - \`ghcr.io/${GITHUB_REPOSITORY_OWNER}/relaynest-mcp:${version}\` — MCP server
+          - \`ghcr.io/${GITHUB_REPOSITORY_OWNER}/relaynest-smtp-gateway:${version}\` — SMTP gateway
+          NOTES
+      - uses: softprops/action-gh-release@v2
+        with:
+          body_path: notes.md
