@@ -887,9 +887,6 @@
     },
     "language": "Interface language",
     "languageHint": "English is currently the only available language.",
-    "languages": {
-      "en": "English"
-    },
     "version": "Version",
     "ok": "OK",
     "down": "Unavailable",
