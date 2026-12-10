@@ -4,6 +4,8 @@ Quick actions are guided flows for the most common tasks. Open them with the <Ic
 **Quick actions** button in the header, or press <kbd>Ctrl</kbd> <kbd>K</kbd> (<kbd>Cmd</kbd>
 <kbd>K</kbd> on macOS). Only the actions your role allows are listed.
 
+<Screenshot name="quick-actions" alt="The Quick actions launcher of Relaynest" caption="Quick actions" />
+
 ## How the wizards work
 
 Each action opens a window with the list of steps on the side and the current step on the right.

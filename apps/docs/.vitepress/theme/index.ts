@@ -8,6 +8,7 @@ import Yes from './components/Yes.vue'
 import No from './components/No.vue'
 import ProviderLogo from './components/ProviderLogo.vue'
 import HomeFeatures from './components/HomeFeatures.vue'
+import Screenshot from './components/Screenshot.vue'
 import './style.css'
 import './callout-icons.css'
 
@@ -21,5 +22,6 @@ export default {
     app.component('Yes', Yes)
     app.component('No', No)
     app.component('ProviderLogo', ProviderLogo)
+    app.component('Screenshot', Screenshot)
   },
 } satisfies Theme

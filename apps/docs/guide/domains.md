@@ -4,6 +4,8 @@ A domain must be added to Relaynest before you can create addresses on it. Relay
 it, registers it with your email provider and lists the DNS records to publish. The **Add a domain**
 and **Check a domain's DNS** [quick actions](./quick-actions) guide you through it.
 
+<Screenshot name="domain" alt="The DNS records of a domain in Relaynest" caption="Domain DNS records" />
+
 ## Diagnostics
 
 When you add a domain, Relaynest queries public resolvers (`DNS_RESOLVERS`, default `1.1.1.1` and

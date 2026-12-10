@@ -16,6 +16,8 @@ at rest and never returned to the browser.
 </div>
 
 
+<Screenshot name="providers" alt="Provider connections in Relaynest" caption="Providers" />
+
 ## Capability matrix (email)
 
 | Capability | SES | Resend | Mailgun | Postmark | Brevo | Cloudflare | Generic SMTP | Generic webhook |

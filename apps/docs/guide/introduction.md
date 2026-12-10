@@ -5,6 +5,8 @@ drives the providers you already use (or want to use) and keeps your messages wh
 run it on your own server and manage everything from one web interface, a REST API, an MCP server for
 AI agents, or the built-in AI assistant.
 
+![Relaynest in the light and the dark theme](/screenshots/presentation.png)
+
 ## Who it is for
 
 - Teams that send transactional mail through an API provider and also need to **receive** mail on
@@ -45,6 +47,20 @@ Chinese (Simplified), Dutch, French, German, Hindi, Indonesian, Italian, Japanes
 Portuguese (Brazil), Russian, Spanish, Turkish, Ukrainian and Vietnamese. Relaynest follows the
 browser language until you pick one in <UiPath :items="['Settings', 'Language']" />. The API
 answers in the language of the `Accept-Language` header. This documentation is in English only.
+
+## Screenshots
+
+Every screen exists in a light and a dark theme; this page follows the theme you chose for the
+documentation. Click a screenshot to open it full size.
+
+<div class="rn-shots">
+<Screenshot name="identities" alt="Email identities in Relaynest" caption="Email identities" />
+<Screenshot name="domain" alt="Domain DNS records in Relaynest" caption="Domain DNS records" />
+<Screenshot name="providers" alt="Providers in Relaynest" caption="Providers" />
+<Screenshot name="smtp" alt="SMTP credentials in Relaynest" caption="SMTP credentials" />
+<Screenshot name="quick-actions" alt="Quick actions in Relaynest" caption="Quick actions" />
+<Screenshot name="overview" alt="Overview in Relaynest" caption="Overview" />
+</div>
 
 ## Next steps
 

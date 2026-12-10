@@ -187,3 +187,32 @@ a.rn-feature:hover {
 .rn-provider-grid td:first-child {
   white-space: nowrap;
 }
+
+/* Screenshots in both themes (Screenshot.vue): only the one matching the site's theme shows. */
+.rn-dark-only,
+.dark .rn-light-only {
+  display: none;
+}
+.dark .rn-dark-only {
+  display: block;
+}
+.rn-shot {
+  margin: 20px 0;
+}
+.rn-shot img {
+  width: 100%;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 10px;
+}
+.rn-shot figcaption {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--vp-c-text-2);
+  text-align: center;
+}
+/* Several screenshots side by side, two per row on wide screens. */
+.rn-shots {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0 20px;
+}

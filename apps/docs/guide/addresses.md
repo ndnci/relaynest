@@ -3,6 +3,8 @@
 Relaynest separates **addresses** from **mailboxes**. An address decides who mail is from or for; a
 mailbox decides where incoming mail is stored. One mailbox can collect mail for many addresses.
 
+<Screenshot name="identities" alt="Email identities in Relaynest" caption="Email identities" />
+
 ## Email identities
 
 An identity is an address on one of your [domains](./domains), for example `support@example.com`.

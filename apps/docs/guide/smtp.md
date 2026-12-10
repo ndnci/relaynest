@@ -3,6 +3,8 @@
 Relaynest issues SMTP credentials per **identity**. Two kinds exist; the UI always shows which one
 a credential is.
 
+<Screenshot name="smtp" alt="SMTP credentials of an identity in Relaynest" caption="SMTP credentials" />
+
 | | Relaynest SMTP gateway | Native provider credentials |
 | --- | --- | --- |
 | Providers | All sending providers | Providers with `supportsScopedSmtpCredentials` (Amazon SES) |
