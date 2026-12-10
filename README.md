@@ -8,7 +8,7 @@
 <p align="center"><strong>Open-source, self-hostable, provider-agnostic email infrastructure control plane.</strong></p>
 
 <p align="center">
-  <a href="docs/assets/screenshots/presentation.png"><img src="docs/assets/screenshots/presentation.png" alt="Relaynest in light and dark mode" width="100%"></a>
+  <a href="apps/docs/public/screenshots/presentation.png"><img src="apps/docs/public/screenshots/presentation.png" alt="Relaynest in light and dark mode" width="100%"></a>
 </p>
 
 Relaynest manages email domains, identities, aliases, mailboxes, SMTP credentials, incoming
@@ -40,16 +40,16 @@ Screenshots follow your GitHub theme (light or dark). Click one to open it full 
 
 <table>
   <tr>
-    <td width="50%"><a href="docs/assets/screenshots/identities-light.png"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/identities-dark.png"><img src="docs/assets/screenshots/identities-light.png" alt="Email identities"></picture></a><p align="center"><sub><b>Email identities</b> · <a href="docs/assets/screenshots/identities-light.png">light</a> · <a href="docs/assets/screenshots/identities-dark.png">dark</a></sub></p></td>
-    <td width="50%"><a href="docs/assets/screenshots/domain-light.png"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/domain-dark.png"><img src="docs/assets/screenshots/domain-light.png" alt="Domain DNS records"></picture></a><p align="center"><sub><b>Domain DNS records</b> · <a href="docs/assets/screenshots/domain-light.png">light</a> · <a href="docs/assets/screenshots/domain-dark.png">dark</a></sub></p></td>
+    <td width="50%"><a href="apps/docs/public/screenshots/identities-light.png"><picture><source media="(prefers-color-scheme: dark)" srcset="apps/docs/public/screenshots/identities-dark.png"><img src="apps/docs/public/screenshots/identities-light.png" alt="Email identities"></picture></a><p align="center"><sub><b>Email identities</b> · <a href="apps/docs/public/screenshots/identities-light.png">light</a> · <a href="apps/docs/public/screenshots/identities-dark.png">dark</a></sub></p></td>
+    <td width="50%"><a href="apps/docs/public/screenshots/domain-light.png"><picture><source media="(prefers-color-scheme: dark)" srcset="apps/docs/public/screenshots/domain-dark.png"><img src="apps/docs/public/screenshots/domain-light.png" alt="Domain DNS records"></picture></a><p align="center"><sub><b>Domain DNS records</b> · <a href="apps/docs/public/screenshots/domain-light.png">light</a> · <a href="apps/docs/public/screenshots/domain-dark.png">dark</a></sub></p></td>
   </tr>
   <tr>
-    <td width="50%"><a href="docs/assets/screenshots/providers-light.png"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/providers-dark.png"><img src="docs/assets/screenshots/providers-light.png" alt="Providers"></picture></a><p align="center"><sub><b>Providers</b> · <a href="docs/assets/screenshots/providers-light.png">light</a> · <a href="docs/assets/screenshots/providers-dark.png">dark</a></sub></p></td>
-    <td width="50%"><a href="docs/assets/screenshots/smtp-light.png"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/smtp-dark.png"><img src="docs/assets/screenshots/smtp-light.png" alt="SMTP credentials"></picture></a><p align="center"><sub><b>SMTP credentials</b> · <a href="docs/assets/screenshots/smtp-light.png">light</a> · <a href="docs/assets/screenshots/smtp-dark.png">dark</a></sub></p></td>
+    <td width="50%"><a href="apps/docs/public/screenshots/providers-light.png"><picture><source media="(prefers-color-scheme: dark)" srcset="apps/docs/public/screenshots/providers-dark.png"><img src="apps/docs/public/screenshots/providers-light.png" alt="Providers"></picture></a><p align="center"><sub><b>Providers</b> · <a href="apps/docs/public/screenshots/providers-light.png">light</a> · <a href="apps/docs/public/screenshots/providers-dark.png">dark</a></sub></p></td>
+    <td width="50%"><a href="apps/docs/public/screenshots/smtp-light.png"><picture><source media="(prefers-color-scheme: dark)" srcset="apps/docs/public/screenshots/smtp-dark.png"><img src="apps/docs/public/screenshots/smtp-light.png" alt="SMTP credentials"></picture></a><p align="center"><sub><b>SMTP credentials</b> · <a href="apps/docs/public/screenshots/smtp-light.png">light</a> · <a href="apps/docs/public/screenshots/smtp-dark.png">dark</a></sub></p></td>
   </tr>
   <tr>
-    <td width="50%"><a href="docs/assets/screenshots/quick-actions-light.png"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/quick-actions-dark.png"><img src="docs/assets/screenshots/quick-actions-light.png" alt="Quick actions"></picture></a><p align="center"><sub><b>Quick actions</b> · <a href="docs/assets/screenshots/quick-actions-light.png">light</a> · <a href="docs/assets/screenshots/quick-actions-dark.png">dark</a></sub></p></td>
-    <td width="50%"><a href="docs/assets/screenshots/overview-light.png"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/overview-dark.png"><img src="docs/assets/screenshots/overview-light.png" alt="Overview"></picture></a><p align="center"><sub><b>Overview</b> · <a href="docs/assets/screenshots/overview-light.png">light</a> · <a href="docs/assets/screenshots/overview-dark.png">dark</a></sub></p></td>
+    <td width="50%"><a href="apps/docs/public/screenshots/quick-actions-light.png"><picture><source media="(prefers-color-scheme: dark)" srcset="apps/docs/public/screenshots/quick-actions-dark.png"><img src="apps/docs/public/screenshots/quick-actions-light.png" alt="Quick actions"></picture></a><p align="center"><sub><b>Quick actions</b> · <a href="apps/docs/public/screenshots/quick-actions-light.png">light</a> · <a href="apps/docs/public/screenshots/quick-actions-dark.png">dark</a></sub></p></td>
+    <td width="50%"><a href="apps/docs/public/screenshots/overview-light.png"><picture><source media="(prefers-color-scheme: dark)" srcset="apps/docs/public/screenshots/overview-dark.png"><img src="apps/docs/public/screenshots/overview-light.png" alt="Overview"></picture></a><p align="center"><sub><b>Overview</b> · <a href="apps/docs/public/screenshots/overview-light.png">light</a> · <a href="apps/docs/public/screenshots/overview-dark.png">dark</a></sub></p></td>
   </tr>
 </table>
 
