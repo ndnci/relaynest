@@ -55,6 +55,55 @@ const CONTEXT = {
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
+// Two captures of the same commit must be identical, or every pull request would show its
+// screens as changed. The browser's clock is fixed, and the times the API returns (creation,
+// checks, verification, the day of the volume chart) are moved next to it in the same order:
+// everything happened a few minutes before NOW, on the same day.
+const NOW = new Date('2026-12-01T10:00:00Z')
+const SHIFTED = NOW.getTime() - 3 * 60_000
+const DATETIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:?\d{2})$/
+const DATE = /^\d{4}-\d{2}-\d{2}$/
+
+function pinTimes(body) {
+  const found = new Set()
+  const collect = (value) => {
+    if (typeof value === 'string' && DATETIME.test(value)) found.add(value)
+    else if (value && typeof value === 'object') Object.values(value).forEach(collect)
+  }
+  collect(body)
+  // The n-th distinct time of the response, oldest first, becomes SHIFTED + n seconds.
+  const order = [...found].sort((a, b) => Date.parse(a) - Date.parse(b))
+  const pinned = new Map(
+    order.map((value, n) => [value, new Date(SHIFTED + n * 1000).toISOString()])
+  )
+  const rewrite = (value) => {
+    if (typeof value === 'string') {
+      if (pinned.has(value)) return pinned.get(value)
+      if (DATE.test(value)) return NOW.toISOString().slice(0, 10)
+      return value
+    }
+    if (Array.isArray(value)) return value.map(rewrite)
+    if (value && typeof value === 'object') {
+      return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, rewrite(v)]))
+    }
+    return value
+  }
+  return rewrite(body)
+}
+
+async function pinClock(context) {
+  await context.clock.setFixedTime(NOW)
+  await context.route('**/api/v1/**', async (route) => {
+    const response = await route.fetch()
+    if (!(response.headers()['content-type'] ?? '').includes('application/json')) {
+      return route.fulfill({ response })
+    }
+    const text = await response.text()
+    if (!text) return route.fulfill({ response })
+    await route.fulfill({ response, json: pinTimes(JSON.parse(text)) })
+  })
+}
+
 /** Calls the API through the web proxy with the browser's session cookie and XSRF token. */
 function apiClient(context) {
   return async function api(method, path, data, headers = {}) {
@@ -252,6 +301,10 @@ async function seed(context) {
     const subjects = new Set((messages.data ?? []).map((m) => m.subject))
     return received.every(([, , subject]) => subjects.has(subject))
   }, 'the received messages to be stored')
+  await waitFor(async () => {
+    const overview = await api('GET', '/overview')
+    return overview.pipeline.pendingEvents === 0
+  }, 'the inbound pipeline to finish')
 
   return { domainId: domain.id }
 }
@@ -304,6 +357,7 @@ async function main() {
     await context.addInitScript((scheme) => {
       localStorage.setItem('mantine-color-scheme-value', scheme)
     }, theme)
+    await pinClock(context)
     const page = await context.newPage()
     for (const [name, path, heading] of screens) {
       await page.goto(path)

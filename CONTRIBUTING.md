@@ -39,6 +39,8 @@ fictional data, in English, light and dark, taken by GitHub Actions and stored o
 commit so that the history does not grow with images. The **Screenshots** workflow starts the
 all-in-one image with Mailpit as its SMTP provider, as the `e2e-all-in-one` CI job does, fills it
 through the HTTP API and captures each screen with Playwright (`scripts/screenshots/capture.mjs`).
+The browser's clock is fixed and the times returned by the API are moved next to it, so two
+captures of the same commit are identical.
 It runs when the web application or the capture scripts change:
 
 - on a pull request, the description shows the screens that are new or changed: before, after,
