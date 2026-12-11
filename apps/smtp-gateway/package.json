@@ -15,14 +15,14 @@
   },
   "dependencies": {
     "@relaynest/shared": "workspace:*",
-    "smtp-server": "^3.21.0"
+    "smtp-server": "^3.21.9"
   },
   "devDependencies": {
     "@relaynest/config": "workspace:*",
     "@types/node": "^26.6.11",
     "@types/smtp-server": "^3.5.13",
     "eslint": "^10.15.0",
-    "nodemailer": "^10.6.0",
+    "nodemailer": "^10.6.4",
     "@types/nodemailer": "^8.0.0",
     "typescript": "~6.0.3",
     "vitest": "^5.1.0"

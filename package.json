@@ -29,8 +29,8 @@
     "prepare": "git config core.hooksPath .githooks || exit 0"
   },
   "devDependencies": {
-    "prettier": "^3.6.2",
-    "turbo": "^2.11.13",
+    "prettier": "^3.10.2",
+    "turbo": "^2.11.14",
     "typescript": "~6.0.3"
   }
 }
