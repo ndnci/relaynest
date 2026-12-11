@@ -93,9 +93,12 @@ jobs:
             '{email: $email, password: $password, fullName: "Alex Morgan", workspaceName: "Acme"}' |
             curl -fsS -b jar -c jar -H "x-xsrf-token: $TOKEN" -H 'content-type: application/json' \
               --data-binary @- http://localhost:3000/api/v1/auth/signup
-      - name: Install Playwright (the e2e package's version)
+      # Inter and JetBrains Mono: the fonts the web application asks for first.
+      - name: Install Playwright (the e2e package's version) and the fonts
         if: steps.reuse.outputs.done != 'true'
         run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends fonts-inter fonts-jetbrains-mono
           pnpm install --frozen-lockfile --filter @relaynest/e2e
           cd e2e && pnpm exec playwright install --with-deps chromium
       - name: Capture the screens

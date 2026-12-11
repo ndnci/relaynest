@@ -300,6 +300,10 @@ async function main() {
   ]
   for (const theme of ['light', 'dark']) {
     const context = await browser.newContext({ ...CONTEXT, colorScheme: theme, storageState })
+    // The theme picked with the header's toggle, as a user would (Mantine keeps it there).
+    await context.addInitScript((scheme) => {
+      localStorage.setItem('mantine-color-scheme-value', scheme)
+    }, theme)
     const page = await context.newPage()
     for (const [name, path, heading] of screens) {
       await page.goto(path)
