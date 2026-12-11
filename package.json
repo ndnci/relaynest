@@ -24,7 +24,9 @@
     "start": "docker compose -f docker-compose.prod.yml up -d",
     "test:e2e": "pnpm --filter @relaynest/e2e e2e",
     "test:ui": "pnpm --filter @relaynest/e2e ui",
-    "secrets": "sh infrastructure/scripts/generate-secrets.sh"
+    "secrets": "sh infrastructure/scripts/generate-secrets.sh",
+    "spellcheck": "sh .github/scripts/spellcheck.sh",
+    "prepare": "git config core.hooksPath .githooks || exit 0"
   },
   "devDependencies": {
     "prettier": "^3.6.2",

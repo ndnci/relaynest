@@ -66,6 +66,9 @@ files, translate the values and register the code in `apps/web/src/i18n/config.t
 
 * Conventional Commits in English (`feat:`, `fix:`, `docs:`…). No `Co-Authored-By` or generated-by
   trailers.
+  The `commit-msg` hook (enabled by `pnpm install`) and the **PR title** check enforce the format.
+* Code, comments and documentation in English, checked by CSpell (`pnpm spellcheck`, the
+  **Spelling** job). Unknown technical terms go into `.cspell/project-words.txt`.
 * New UI strings go to `apps/web/messages/<locale>.json` and new API error codes to
   `apps/api/resources/lang/<locale>/errors.json`, in **every** locale (the tests check it).
 * Database changes: new migration files only.

@@ -1,3 +1,4 @@
+// Language names, each written in its own language. cspell:ignore Bahasa Español Français Italiano Nederlands Polski Português Tiếng Türkçe Việt Русский Українська العربية हिन्दी
 /**
  * Supported UI locales, with their native name and writing direction. Adding a locale means
  * adding it here and adding messages/<locale>.json (the parity test checks every key).
@@ -35,7 +36,9 @@ export function matchLocale(tag: string | undefined | null): Locale | null {
   const exact = locales.find((l) => l.toLowerCase() === lower)
   if (exact) return exact
   const base = lower.split('-')[0]
-  return locales.find((l) => l.toLowerCase() === base || l.toLowerCase().split('-')[0] === base) ?? null
+  return (
+    locales.find((l) => l.toLowerCase() === base || l.toLowerCase().split('-')[0] === base) ?? null
+  )
 }
 
 export function localeDir(locale: string): 'ltr' | 'rtl' {
