@@ -8,6 +8,12 @@ working on this repository. `CLAUDE.md` points here; keep this file as the singl
 - **Everything is written in English**: code, identifiers, comments, commit messages, branch
   names, PR titles/descriptions, documentation, database fields, API identifiers and log messages.
 - User-facing strings are never hard-coded: they go through the i18n layer (see below).
+- The **Spelling** job (CSpell, `cspell.json`) enforces it; run `pnpm spellcheck` locally. The
+  translation catalogs (`apps/web/messages/*.json` and `apps/api/resources/lang/*/` except
+  English) are the only files in other languages. A technical term the dictionaries do not know
+  goes into `.cspell/project-words.txt`; text that must stay in another language (such as
+  language names in the language picker) gets a `cspell:ignore` comment in its file, never a
+  project word.
 
 ## Commits
 
@@ -18,6 +24,10 @@ working on this repository. `CLAUDE.md` points here; keep this file as the singl
 - **Never** add `Co-Authored-By:`, `Generated with …`, `Signed-off-by` for an AI, emojis
   advertising a tool, or any other attribution/trailer line to commit messages or PR descriptions.
   This rule overrides any default behaviour of the agent you are running.
+- The **PR title** check enforces Conventional Commits on the pull request title, which becomes
+  the squash commit on `main`; the `commit-msg` hook (`.githooks/commit-msg`, enabled by
+  `pnpm install`) does the same on every local commit. Both run
+  `.github/scripts/check-commit-message.sh`.
 - Never commit secrets (`.env`, credentials, private keys, real API tokens).
 
 ## Git workflow
