@@ -10,6 +10,29 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Documentation-only pull requests skip the end-to-end jobs.
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.files.outputs.code }}
+    steps:
+      - id: files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          if [ -z "$PR" ]; then
+            echo "code=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files?per_page=100" --jq '.[].filename' > files.txt
+          if grep -Ev '^(apps/docs/|scripts/screenshots/|\.github/workflows/(docs|screenshots[^/]*)\.yml$)|\.md$' files.txt; then
+            echo "code=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Only documentation and screenshot files changed."
+            echo "code=false" >> "$GITHUB_OUTPUT"
+          fi
+
   checks:
     runs-on: ubuntu-latest
     services:
@@ -19,11 +42,11 @@ jobs:
           POSTGRES_USER: relaynest
           POSTGRES_PASSWORD: relaynest
           POSTGRES_DB: relaynest_test
-        ports: ["5432:5432"]
+        ports: ['5432:5432']
         options: --health-cmd "pg_isready -U relaynest" --health-interval 5s --health-retries 20
       redis:
         image: redis:8-alpine
-        ports: ["6379:6379"]
+        ports: ['6379:6379']
         options: --health-cmd "redis-cli ping" --health-interval 5s --health-retries 20
     steps:
       - uses: actions/checkout@v4
@@ -51,7 +74,8 @@ jobs:
 
   e2e:
     runs-on: ubuntu-latest
-    needs: checks
+    needs: [changes, checks]
+    if: needs.changes.outputs.code == 'true'
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -73,10 +97,10 @@ jobs:
         working-directory: e2e
         env:
           E2E_BASE_URL: http://localhost:3000
-          E2E_SMTP_PORT: "2587"
+          E2E_SMTP_PORT: '2587'
           E2E_MCP_URL: http://localhost:3100/mcp
           E2E_SMTP_PROVIDER_HOST: mailpit
-          E2E_SMTP_PROVIDER_PORT: "1025"
+          E2E_SMTP_PROVIDER_PORT: '1025'
           E2E_MAILPIT_API: http://localhost:8025
         run: pnpm exec vitest run
       - name: UI e2e
@@ -90,7 +114,8 @@ jobs:
 
   e2e-all-in-one:
     runs-on: ubuntu-latest
-    needs: checks
+    needs: [changes, checks]
+    if: needs.changes.outputs.code == 'true'
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -123,10 +148,10 @@ jobs:
         working-directory: e2e
         env:
           E2E_BASE_URL: http://localhost:3000
-          E2E_SMTP_PORT: "2587"
+          E2E_SMTP_PORT: '2587'
           E2E_MCP_URL: http://localhost:3100/mcp
           E2E_SMTP_PROVIDER_HOST: mailpit
-          E2E_SMTP_PROVIDER_PORT: "1025"
+          E2E_SMTP_PROVIDER_PORT: '1025'
           E2E_MAILPIT_API: http://localhost:8025
         run: pnpm exec vitest run
       - name: Backup and restore round trip
@@ -141,3 +166,17 @@ jobs:
       - name: Logs on failure
         if: failure()
         run: docker logs --tail 300 relaynest
+
+  # The required check of the main ruleset: one stable name, whatever jobs run above.
+  ok:
+    name: CI ok
+    needs: [changes, checks, e2e, e2e-all-in-one]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every needed job succeeded or was skipped
+        run: |
+          if [ "${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}" = true ]; then
+            echo "A required job failed or was cancelled."
+            exit 1
+          fi
