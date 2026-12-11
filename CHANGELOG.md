@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+- The screenshots of the README and the documentation are taken in English by GitHub Actions,
+  from a fresh instance filled with fictional data, whenever the web application changes. They
+  live on the `screenshots` branch rather than in the repository's history, and a pull request
+  that changes the interface shows the screens it changes (before, after, pixel difference) in its
+  description.
+
 ## [1.1.0] — 2026-12-09
 
 ### Added

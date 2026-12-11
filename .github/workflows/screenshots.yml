@@ -1,0 +1,118 @@
+# Screenshots of the README and the documentation, in English, light and dark: the all-in-one
+# image started as in the e2e-all-in-one CI job, with Mailpit as its SMTP provider, filled with
+# fictional data through the HTTP API (scripts/screenshots/capture.mjs). Runs only when the web
+# application or the capture scripts change: on pull requests (previews in the PR description)
+# and after a merge to main (the README and documentation images). Also runs by hand.
+#
+# This workflow has no write access, so it is safe for pull requests from forks: it uploads the
+# images as an artifact and "Publish screenshots" (screenshots-publish.yml) stores them on the
+# `screenshots` branch. Nothing is ever committed to main.
+name: Screenshots
+
+on:
+  pull_request:
+    paths:
+      - 'apps/web/**'
+      - 'scripts/screenshots/**'
+      - '.github/workflows/screenshots*.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'apps/web/**'
+      - 'scripts/screenshots/**'
+      - '.github/workflows/screenshots*.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: screenshots-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      RELAYNEST_EMAIL: alex@acme.example
+      RELAYNEST_PASSWORD: screenshots-password-123456
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      # After a merge, the pull request's preview already shows this exact tree when the branch
+      # was up to date: reuse it instead of building again.
+      - name: Reuse the pull request's captures
+        id: reuse
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/screenshots"
+          pr=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" --jq '.[0].number // empty' || true)
+          [ -n "$pr" ] && git fetch -q --depth 1 origin screenshots || exit 0
+          # Only previews captured from a branch of this repository are reused, never a fork's.
+          tree=$(git show "FETCH_HEAD:pr-$pr/meta.json" 2>/dev/null |
+            python3 -c 'import json, sys; m = json.load(sys.stdin); print(m["tree"] if m.get("trusted") else "")' || true)
+          if [ -n "$tree" ] && [ "$tree" = "$(git rev-parse 'HEAD^{tree}')" ]; then
+            git archive FETCH_HEAD "pr-$pr/after" | tar -x -C "$RUNNER_TEMP"
+            mv "$RUNNER_TEMP/pr-$pr/after/"*.png "$RUNNER_TEMP/screenshots/"
+            echo "Reusing the captures of #$pr."
+            echo "done=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: pnpm/action-setup@v4
+        if: steps.reuse.outputs.done != 'true'
+      - uses: actions/setup-node@v4
+        if: steps.reuse.outputs.done != 'true'
+        with:
+          node-version: 24
+          cache: pnpm
+      - name: Build the all-in-one image
+        if: steps.reuse.outputs.done != 'true'
+        run: docker build --target all-in-one -t relaynest-all-in-one:screenshots .
+      - name: Start the container (with Mailpit as the SMTP provider)
+        if: steps.reuse.outputs.done != 'true'
+        run: |
+          docker network create relaynest-screenshots
+          docker run -d --name mailpit --network relaynest-screenshots -p 8025:8025 axllent/mailpit:latest
+          docker run -d --name relaynest --network relaynest-screenshots -p 3000:3000 -p 2587:2587 \
+            -e PUBLIC_URL=http://localhost:3000 -e ALLOW_PRIVATE_NETWORK_TARGETS=true \
+            -v relaynest-data:/data relaynest-all-in-one:screenshots
+          for i in $(seq 1 60); do
+            [ "$(docker inspect -f '{{.State.Health.Status}}' relaynest)" = healthy ] && exit 0
+            sleep 5
+          done
+          exit 1
+      - name: Create the first account
+        if: steps.reuse.outputs.done != 'true'
+        run: |
+          curl -fsS -c jar http://localhost:3000/api/v1/auth/status > /dev/null
+          TOKEN=$(grep XSRF-TOKEN jar | awk '{print $7}' | python3 -c "import sys,urllib.parse;print(urllib.parse.unquote(sys.stdin.read().strip()))")
+          jq -n --arg email "$RELAYNEST_EMAIL" --arg password "$RELAYNEST_PASSWORD" \
+            '{email: $email, password: $password, fullName: "Alex Morgan", workspaceName: "Acme"}' |
+            curl -fsS -b jar -c jar -H "x-xsrf-token: $TOKEN" -H 'content-type: application/json' \
+              --data-binary @- http://localhost:3000/api/v1/auth/signup
+      # Inter and JetBrains Mono: the fonts the web application asks for first.
+      - name: Install Playwright (the e2e package's version) and the fonts
+        if: steps.reuse.outputs.done != 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends fonts-inter fonts-jetbrains-mono
+          pnpm install --frozen-lockfile --filter @relaynest/e2e
+          cd e2e && pnpm exec playwright install --with-deps chromium
+      - name: Capture the screens
+        if: steps.reuse.outputs.done != 'true'
+        run: node scripts/screenshots/capture.mjs "$RUNNER_TEMP/screenshots"
+      - name: Describe the capture
+        run: |
+          printf '{"tree": "%s"}\n' "$(git rev-parse 'HEAD^{tree}')" > "$RUNNER_TEMP/screenshots/meta.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: ${{ runner.temp }}/screenshots
+          retention-days: 7
+      - name: Logs on failure
+        if: failure() && steps.reuse.outputs.done != 'true'
+        run: docker logs --tail 300 relaynest

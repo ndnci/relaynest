@@ -31,6 +31,27 @@ Run the worker with `pnpm --filter @relaynest/api worker`.
 
 Before opening a pull request: `pnpm lint && pnpm typecheck && pnpm test`.
 
+## Screenshots
+
+The screenshots of the README and the documentation are real screens of a fresh instance with
+fictional data, in English, light and dark, taken by GitHub Actions and stored on the
+[`screenshots` branch](https://github.com/ndnci/relaynest/tree/screenshots), kept as a single
+commit so that the history does not grow with images. The **Screenshots** workflow starts the
+all-in-one image with Mailpit as its SMTP provider, as the `e2e-all-in-one` CI job does, fills it
+through the HTTP API and captures each screen with Playwright (`scripts/screenshots/capture.mjs`).
+It runs when the web application or the capture scripts change:
+
+- on a pull request, the description shows the screens that are new or changed: before, after,
+  and the pixels that differ in red. A change below the noise of anti-aliasing is not shown;
+- after a merge to `main`, `current/` gets the new images, the presentation image is composed
+  again (`scripts/screenshots/presentation.py`) and the documentation site is published again.
+  When the pull request's branch was up to date, its captures are reused instead of being taken
+  again.
+
+Nothing is committed to `main` by these workflows; never commit screenshots yourself.
+`sh scripts/screenshots/fetch.sh` copies the current images into `apps/docs/public/screenshots/`
+(ignored by Git) to preview the documentation site.
+
 ## Translations
 
 The UI and the API error messages ship in 18 languages. The translations were written with an AI
