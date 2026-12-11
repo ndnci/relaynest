@@ -9,16 +9,20 @@ hero:
     light: /logo-light.png
     dark: /logo-dark.png
     alt: Relaynest
-  actions:
-    - theme: brand
-      text: Get started
-      link: /guide/introduction
-    - theme: alt
-      text: Quick start
-      link: /guide/quick-start
-    - theme: alt
-      text: View on GitHub
-      link: https://github.com/ndnci/relaynest
+
+heroActions:
+  - theme: brand
+    text: Get started
+    link: /guide/introduction
+    icon: rocket
+  - theme: alt
+    text: Quick start
+    link: /guide/quick-start
+    icon: bolt
+  - theme: alt
+    text: View on GitHub
+    link: https://github.com/ndnci/relaynest
+    icon: github
 
 featureCards:
   - icon: plug
