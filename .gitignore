@@ -20,3 +20,6 @@ playwright-report/
 test-results/
 backups/
 .claude/settings.local.json
+
+# Screenshots copied from the screenshots branch (scripts/screenshots/fetch.sh)
+apps/docs/public/screenshots/

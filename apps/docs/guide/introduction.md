@@ -5,7 +5,11 @@ drives the providers you already use (or want to use) and keeps your messages wh
 run it on your own server and manage everything from one web interface, a REST API, an MCP server for
 AI agents, or the built-in AI assistant.
 
-![Relaynest in the light and the dark theme](/screenshots/presentation.png)
+<script setup>
+import { withBase } from 'vitepress'
+</script>
+
+<img :src="withBase('/screenshots/presentation.png')" alt="Relaynest in the light and the dark theme">
 
 ## Who it is for
 
@@ -51,7 +55,8 @@ answers in the language of the `Accept-Language` header. This documentation is i
 ## Screenshots
 
 Every screen exists in a light and a dark theme; this page follows the theme you chose for the
-documentation. Click a screenshot to open it full size.
+documentation. Click a screenshot to open it full size. They are taken in English by GitHub Actions
+from a fresh instance filled with fictional data, whenever the web interface changes.
 
 <div class="rn-shots">
 <Screenshot name="identities" alt="Email identities in Relaynest" caption="Email identities" />
