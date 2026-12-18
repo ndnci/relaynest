@@ -79,6 +79,7 @@
   "routing_regex_invalid": "Düzenli ifade geçersiz.",
   "routing_use_domain_catch_all": "Yönlendirme kuralı yerine alan adında tümünü yakala yapılandırın.",
   "schedule_invalid": "Planlanan tarih geçersiz veya geçmişte.",
+  "alias_expiry_invalid": "Sona erme tarihi geçersiz veya geçmişte.",
   "sender_invalid": "Gönderen adresi geçersiz.",
   "sender_not_allowed": "{address} olarak gönderme izniniz yok.",
   "sender_required": "Gönderen kimliğini seçin.",

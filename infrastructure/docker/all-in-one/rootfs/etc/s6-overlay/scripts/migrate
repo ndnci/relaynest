@@ -1,5 +1,6 @@
 #!/command/with-contenv sh
-# Waits for PostgreSQL and Redis, creates the database if needed, runs migrations.
+# Waits for PostgreSQL and Redis, creates the database if needed, runs migrations, and creates
+# the first account without the web interface when RELAYNEST_BOOTSTRAP_EMAIL is set.
 set -eu
 . /usr/local/lib/relaynest/env.sh
 export PGPASSWORD="$DB_PASSWORD"
@@ -19,3 +20,6 @@ if [ "$(psql -h 127.0.0.1 -U "$DB_USER" -d postgres -tAc "select 1 from pg_datab
   createdb -h 127.0.0.1 -U "$DB_USER" "$DB_DATABASE"
 fi
 cd /app/api && s6-setuidgid node node ace.js migration:run --force
+if [ -n "${RELAYNEST_BOOTSTRAP_EMAIL:-}" ]; then
+  cd /app/api && s6-setuidgid node node ace.js relaynest:bootstrap
+fi

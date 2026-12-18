@@ -46,7 +46,9 @@ export function presentCredential(c: SmtpCredential) {
 }
 
 async function allowedSendersFor(identity: EmailIdentity): Promise<string[]> {
-  const aliases = await EmailAlias.query().where({ identityId: identity.id, enabled: true })
+  const aliases = await EmailAlias.query()
+    .where({ identityId: identity.id, enabled: true })
+    .withScopes((s) => s.notExpired())
   return [identity.address, ...aliases.map((a) => a.address)]
 }
 

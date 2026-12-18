@@ -79,6 +79,7 @@
   "routing_regex_invalid": "정규식이 올바르지 않습니다.",
   "routing_use_domain_catch_all": "라우팅 규칙 대신 도메인에서 모두 받기를 구성하세요.",
   "schedule_invalid": "예약 날짜가 올바르지 않거나 이미 지났습니다.",
+  "alias_expiry_invalid": "만료 날짜가 올바르지 않거나 이미 지났습니다.",
   "sender_invalid": "보낸 사람 주소가 올바르지 않습니다.",
   "sender_not_allowed": "{address}(으)로 보낼 권한이 없습니다.",
   "sender_required": "보낸 사람 ID를 선택하세요.",

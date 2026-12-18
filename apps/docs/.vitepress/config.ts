@@ -74,6 +74,7 @@ export default defineConfig({
           items: [
             { text: 'Production', link: '/deploy/production' },
             { text: 'Docker', link: '/deploy/docker' },
+            { text: 'Without the web interface', link: '/deploy/headless' },
             { text: 'Backup and recovery', link: '/deploy/backup-recovery' },
           ],
         },

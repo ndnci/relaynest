@@ -79,6 +79,7 @@
   "routing_regex_invalid": "Wyrażenie regularne jest nieprawidłowe.",
   "routing_use_domain_catch_all": "Zamiast reguły routingu skonfiguruj catch-all w domenie.",
   "schedule_invalid": "Zaplanowana data jest nieprawidłowa lub minęła.",
+  "alias_expiry_invalid": "Data wygaśnięcia jest nieprawidłowa lub minęła.",
   "sender_invalid": "Adres nadawcy jest nieprawidłowy.",
   "sender_not_allowed": "Nie masz uprawnień do wysyłania jako {address}.",
   "sender_required": "Wybierz tożsamość nadawcy.",

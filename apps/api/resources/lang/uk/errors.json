@@ -79,6 +79,7 @@
   "routing_regex_invalid": "Некоректний регулярний вираз.",
   "routing_use_domain_catch_all": "Замість правила маршрутизації налаштуйте catch-all для домену.",
   "schedule_invalid": "Запланована дата некоректна або вже минула.",
+  "alias_expiry_invalid": "Дата завершення дії некоректна або вже минула.",
   "sender_invalid": "Некоректна адреса відправника.",
   "sender_not_allowed": "Вам заборонено надсилати від імені {address}.",
   "sender_required": "Виберіть адресу відправника.",

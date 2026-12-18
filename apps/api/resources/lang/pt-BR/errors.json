@@ -79,6 +79,7 @@
   "routing_regex_invalid": "A expressão regular é inválida.",
   "routing_use_domain_catch_all": "Configure o catch-all no domínio em vez de uma regra de roteamento.",
   "schedule_invalid": "A data agendada é inválida ou está no passado.",
+  "alias_expiry_invalid": "A data de expiração é inválida ou está no passado.",
   "sender_invalid": "O endereço do remetente é inválido.",
   "sender_not_allowed": "Você não tem permissão para enviar como {address}.",
   "sender_required": "Escolha a identidade remetente.",

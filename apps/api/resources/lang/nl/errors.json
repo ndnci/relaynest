@@ -79,6 +79,7 @@
   "routing_regex_invalid": "De reguliere expressie is ongeldig.",
   "routing_use_domain_catch_all": "Stel de catch-all in op het domein in plaats van een routeringsregel.",
   "schedule_invalid": "De geplande datum is ongeldig of ligt in het verleden.",
+  "alias_expiry_invalid": "De vervaldatum is ongeldig of ligt in het verleden.",
   "sender_invalid": "Het afzenderadres is ongeldig.",
   "sender_not_allowed": "Je mag niet verzenden als {address}.",
   "sender_required": "Kies de afzenderidentiteit.",

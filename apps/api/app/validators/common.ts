@@ -142,6 +142,7 @@ export const aliasCreateValidator = vine.create({
   mailboxId: uuid().nullable().optional(),
   forwardTo: vine.array(vine.string().trim().email()).maxLength(10).optional(),
   enabled: vine.boolean().optional(),
+  expiresAt: vine.string().trim().maxLength(40).nullable().optional(),
 })
 
 export const aliasUpdateValidator = vine.create({
@@ -149,6 +150,7 @@ export const aliasUpdateValidator = vine.create({
   mailboxId: uuid().nullable().optional(),
   forwardTo: vine.array(vine.string().trim().email()).maxLength(10).optional(),
   enabled: vine.boolean().optional(),
+  expiresAt: vine.string().trim().maxLength(40).nullable().optional(),
 })
 
 export const ruleValidator = vine.create({

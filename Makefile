@@ -11,12 +11,14 @@ PNPM := PATH="$(NODE_BIN):$$PATH" pnpm
 
 COMPOSE := docker compose
 PROD_COMPOSE := docker compose -f docker-compose.prod.yml
+HEADLESS_COMPOSE := docker compose -f docker-compose.headless.yml
 
 # Read a variable from .env (if any) so printed URLs match the running stack.
 env_or = $(or $(shell sed -n 's/^$(1)=//p' .env 2>/dev/null | tail -1),$(2))
 PROXY_PORT := $(call env_or,PROXY_PORT,80)
 WEB_PORT := $(call env_or,WEB_PORT,3000)
 SMTP_PORT := $(call env_or,SMTP_SUBMISSION_PORT,587)
+HEADLESS_API_PORT := $(call env_or,HEADLESS_API_PORT,3333)
 PORT_SUFFIX := $(if $(filter 80,$(PROXY_PORT)),,:$(PROXY_PORT))
 
 BOLD   := $(shell printf '\033[1m')
@@ -109,6 +111,20 @@ aio-down: ## Stop the all-in-one container (the relaynest-aio-data volume is kep
 .PHONY: aio-logs
 aio-logs: ## Follow the all-in-one container logs
 	docker logs -f --tail=200 relaynest-aio
+
+##@ Without the web interface (API, worker, PostgreSQL, Redis)
+
+.PHONY: headless-up
+headless-up: ## Build and start Relaynest without the web interface, for a program that uses its API
+	$(HEADLESS_COMPOSE) up -d --build --wait
+	@printf '\n$(GREEN)$(BOLD)  ✓ Relaynest (API only) is running$(RESET)\n\n'
+	$(call url,API,http://localhost:$(HEADLESS_API_PORT)/api/v1)
+	$(call url,API docs,http://localhost:$(HEADLESS_API_PORT)/api/docs)
+	@printf '\n  The API token is in the bootstrap volume: $(HEADLESS_COMPOSE) exec api cat /bootstrap/token\n\n'
+
+.PHONY: headless-down
+headless-down: ## Stop Relaynest without the web interface (data volumes are kept)
+	$(HEADLESS_COMPOSE) down --remove-orphans
 
 ##@ Development (Node on the host)
 

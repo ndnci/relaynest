@@ -79,6 +79,7 @@
   "routing_regex_invalid": "正则表达式无效。",
   "routing_use_domain_catch_all": "请在域名上配置全部接收，而不是使用路由规则。",
   "schedule_invalid": "计划日期无效或已过去。",
+  "alias_expiry_invalid": "到期日期无效或已过去。",
   "sender_invalid": "发件人地址无效。",
   "sender_not_allowed": "你无权以 {address} 的身份发送。",
   "sender_required": "请选择发件人身份。",

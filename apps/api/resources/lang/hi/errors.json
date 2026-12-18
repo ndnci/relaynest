@@ -79,6 +79,7 @@
   "routing_regex_invalid": "रेगुलर एक्सप्रेशन अमान्य है।",
   "routing_use_domain_catch_all": "रूटिंग नियम के बजाय डोमेन पर कैच-ऑल कॉन्फ़िगर करें।",
   "schedule_invalid": "शेड्यूल की गई तिथि अमान्य है या अतीत में है।",
+  "alias_expiry_invalid": "समाप्ति तिथि अमान्य है या अतीत में है।",
   "sender_invalid": "प्रेषक का पता अमान्य है।",
   "sender_not_allowed": "आपको {address} के रूप में भेजने की अनुमति नहीं है।",
   "sender_required": "प्रेषक पहचान चुनें।",

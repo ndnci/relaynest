@@ -79,6 +79,7 @@
   "routing_regex_invalid": "The regular expression is invalid.",
   "routing_use_domain_catch_all": "Configure catch-all on the domain instead of a routing rule.",
   "schedule_invalid": "The scheduled date is invalid or in the past.",
+  "alias_expiry_invalid": "The expiry date is invalid or in the past.",
   "sender_invalid": "The sender address is invalid.",
   "sender_not_allowed": "You are not allowed to send as {address}.",
   "sender_required": "Choose the sender identity.",

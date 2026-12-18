@@ -79,6 +79,7 @@
   "routing_regex_invalid": "L’expression régulière est invalide.",
   "routing_use_domain_catch_all": "Configurez le catch-all sur le domaine plutôt qu’une règle de routage.",
   "schedule_invalid": "La date planifiée est invalide ou passée.",
+  "alias_expiry_invalid": "La date d’expiration est invalide ou passée.",
   "sender_invalid": "L’adresse de l’expéditeur est invalide.",
   "sender_not_allowed": "Vous n’êtes pas autorisé à envoyer en tant que {address}.",
   "sender_required": "Choisissez l’identité d’expédition.",

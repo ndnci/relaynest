@@ -31,4 +31,16 @@ describe('resolveRecipient', () => {
   it('rejects send-only identities', () => {
     expect(resolveRecipient('noreply@example.com', ctx)).toMatchObject({ accepted: false, reason: 'identity_cannot_receive' })
   })
+  it('rejects an expired temporary alias from the instant it expires, catch-all included', () => {
+    const now = new Date('2027-01-01T12:00:00Z')
+    const temporary = (address: string, expiresAt: string) => ({ id: address, address, identityId: 'i-jobs', mailboxId: null, forwardTo: [], enabled: true, expiresAt: new Date(expiresAt) })
+    const withTemporary: RoutingContext = {
+      ...ctx,
+      aliases: [...ctx.aliases, temporary('shop@example.com', '2027-01-01T12:00:01Z'), temporary('old@example.com', '2027-01-01T12:00:00Z'), temporary('gone@catch.example.com', '2026-12-31T00:00:00Z')],
+    }
+    expect(resolveRecipient('shop@example.com', withTemporary, now)).toMatchObject({ accepted: true, via: 'alias', mailboxId: 'mb-rec' })
+    expect(resolveRecipient('old@example.com', withTemporary, now)).toMatchObject({ accepted: false, reason: 'alias_expired' })
+    expect(resolveRecipient('old+tag@example.com', withTemporary, now)).toMatchObject({ accepted: false, reason: 'alias_expired' })
+    expect(resolveRecipient('gone@catch.example.com', withTemporary, now)).toMatchObject({ accepted: false, reason: 'alias_expired' })
+  })
 })
