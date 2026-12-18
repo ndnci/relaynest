@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.2.0] — 2026-12-18
+
 ### Added
 - Relaynest runs without its web interface: `docker-compose.headless.yml` (`make headless-up`)
   starts the API, the worker, PostgreSQL and Redis only, for a program that drives Relaynest
