@@ -14,6 +14,8 @@ export interface RoutingAlias {
   mailboxId: string | null
   forwardTo: string[]
   enabled: boolean
+  /** A temporary address: from this instant on it receives nothing. */
+  expiresAt?: Date | null
 }
 
 export interface RoutingRule {
@@ -42,7 +44,7 @@ export interface RoutingContext {
 
 export type RouteDecision =
   | { recipient: string; accepted: true; mailboxId: string; identityId: string | null; aliasId: string | null; ruleId: string | null; via: 'identity' | 'alias' | 'rule' | 'catch_all'; forwardTo: string[] }
-  | { recipient: string; accepted: false; reason: 'unknown_domain' | 'unknown_recipient' | 'identity_cannot_receive' | 'no_mailbox' }
+  | { recipient: string; accepted: false; reason: 'unknown_domain' | 'unknown_recipient' | 'identity_cannot_receive' | 'no_mailbox' | 'alias_expired' }
 
 function matchesRule(rule: RoutingRule, local: string, address: string): boolean {
   switch (rule.matchType) {
@@ -67,8 +69,9 @@ function matchesRule(rule: RoutingRule, local: string, address: string): boolean
  * routing rules by priority, then domain catch-all (disabled by default).
  * Unknown recipients are rejected unless catch-all is explicitly enabled.
  * Plus-addressing (`user+tag@`) falls back to the base address.
+ * An expired temporary alias is rejected, even when a rule or the catch-all would match.
  */
-export function resolveRecipient(recipient: string, ctx: RoutingContext): RouteDecision {
+export function resolveRecipient(recipient: string, ctx: RoutingContext, now: Date = new Date()): RouteDecision {
   const address = recipient.trim().toLowerCase()
   const at = address.lastIndexOf('@')
   const local = address.slice(0, at)
@@ -85,6 +88,8 @@ export function resolveRecipient(recipient: string, ctx: RoutingContext): RouteD
       if (!identity.mailboxId) return { recipient: address, accepted: false, reason: 'no_mailbox' }
       return { recipient: address, accepted: true, mailboxId: identity.mailboxId, identityId: identity.id, aliasId: null, ruleId: null, via: 'identity', forwardTo: [] }
     }
+    const expired = ctx.aliases.find((a) => a.address === candidate && a.expiresAt && a.expiresAt <= now)
+    if (expired) return { recipient: address, accepted: false, reason: 'alias_expired' }
     const alias = ctx.aliases.find((a) => a.address === candidate && a.enabled)
     if (alias) {
       const target = alias.identityId ? ctx.identities.find((i) => i.id === alias.identityId) : undefined
