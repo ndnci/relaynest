@@ -79,6 +79,7 @@
   "routing_regex_invalid": "La expresión regular no es válida.",
   "routing_use_domain_catch_all": "Configura el catch-all en el dominio en lugar de una regla de enrutamiento.",
   "schedule_invalid": "La fecha programada no es válida o ya ha pasado.",
+  "alias_expiry_invalid": "La fecha de caducidad no es válida o ya ha pasado.",
   "sender_invalid": "La dirección del remitente no es válida.",
   "sender_not_allowed": "No tienes permiso para enviar como {address}.",
   "sender_required": "Elige la identidad remitente.",

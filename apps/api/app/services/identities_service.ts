@@ -1,4 +1,5 @@
 import db from '@adonisjs/lucid/services/db'
+import { DateTime } from 'luxon'
 import { splitEmail, type IdentityMode, type RoutingRuleMatchType } from '@relaynest/shared'
 import Domain from '#models/domain'
 import EmailIdentity from '#models/email_identity'
@@ -7,6 +8,7 @@ import Mailbox from '#models/mailbox'
 import MailboxRoutingRule from '#models/mailbox_routing_rule'
 import ProviderConnection from '#models/provider_connection'
 import { ApiError } from '#services/api_error'
+import { audit } from '#services/audit'
 
 async function domainForAddress(workspaceId: string, address: string) {
   const parts = splitEmail(address)
@@ -14,6 +16,16 @@ async function domainForAddress(workspaceId: string, address: string) {
   const domain = await Domain.query().where({ workspaceId, name: parts.domain }).first()
   if (!domain) throw new ApiError('address_domain_unknown', 422, { domain: parts.domain })
   return { domain, address: `${parts.local}@${parts.domain}` }
+}
+
+/** The expiry of a temporary address: absent, null (none), or an ISO 8601 instant in the future. */
+export function parseAliasExpiry(value: string | null | undefined) {
+  if (value === undefined) return undefined
+  if (value === null) return null
+  const expiresAt = DateTime.fromISO(value, { setZone: true })
+  if (!expiresAt.isValid || expiresAt <= DateTime.now())
+    throw new ApiError('alias_expiry_invalid', 422)
+  return expiresAt
 }
 
 async function assertMailbox(workspaceId: string, mailboxId: string | null | undefined) {
@@ -111,8 +123,10 @@ export class IdentitiesService {
       mailboxId?: string | null
       forwardTo?: string[]
       enabled?: boolean
+      expiresAt?: string | null
     }
   ) {
+    const expiresAt = parseAliasExpiry(input.expiresAt) ?? null
     const { domain, address } = await domainForAddress(workspaceId, input.address)
     await assertAddressFree(workspaceId, address)
     await assertMailbox(workspaceId, input.mailboxId)
@@ -131,7 +145,28 @@ export class IdentitiesService {
       mailboxId: input.mailboxId ?? null,
       forwardTo: input.forwardTo ?? [],
       enabled: input.enabled ?? true,
+      expiresAt,
     })
+  }
+
+  /** Removes the temporary aliases whose expiry has passed (they already receive nothing). */
+  async expireAliases(now = DateTime.now()) {
+    const expired = await EmailAlias.query()
+      .whereNotNull('expires_at')
+      .where('expires_at', '<=', now.toSQL()!)
+      .limit(1000)
+    for (const alias of expired) {
+      await alias.delete()
+      await audit({
+        workspaceId: alias.workspaceId,
+        action: 'alias.expire',
+        targetType: 'alias',
+        targetId: alias.id,
+        actorLabel: 'system',
+        metadata: { address: alias.address, expiresAt: alias.expiresAt?.toUTC().toISO() ?? null },
+      })
+    }
+    return expired.length
   }
 
   async createRule(

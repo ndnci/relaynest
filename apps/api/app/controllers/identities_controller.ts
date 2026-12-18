@@ -3,7 +3,7 @@ import EmailIdentity from '#models/email_identity'
 import EmailAlias from '#models/email_alias'
 import MailboxRoutingRule from '#models/mailbox_routing_rule'
 import SmtpCredential from '#models/smtp_credential'
-import identities from '#services/identities_service'
+import identities, { parseAliasExpiry } from '#services/identities_service'
 import { findInWorkspace } from '#services/scoped'
 import { ApiError } from '#services/api_error'
 import { auditFromContext } from '#services/audit'
@@ -40,6 +40,7 @@ export function presentAlias(a: EmailAlias) {
     mailboxId: a.mailboxId,
     forwardTo: a.forwardTo,
     enabled: a.enabled,
+    expiresAt: a.expiresAt?.toUTC().toISO() ?? null,
     createdAt: a.createdAt.toISO(),
   }
 }
@@ -155,7 +156,7 @@ export default class IdentitiesController {
       ctx,
       'alias.create',
       { type: 'alias', id: alias.id },
-      { address: alias.address }
+      { address: alias.address, expiresAt: alias.expiresAt?.toUTC().toISO() ?? null }
     )
     return ctx.response.created(presentAlias(alias))
   }
@@ -169,11 +170,13 @@ export default class IdentitiesController {
       'alias'
     )
     const data = await ctx.request.validateUsing(aliasUpdateValidator)
+    const expiresAt = parseAliasExpiry(data.expiresAt)
     alias.merge({
       identityId: data.identityId !== undefined ? data.identityId : alias.identityId,
       mailboxId: data.mailboxId !== undefined ? data.mailboxId : alias.mailboxId,
       forwardTo: data.forwardTo ?? alias.forwardTo,
       enabled: data.enabled ?? alias.enabled,
+      expiresAt: expiresAt !== undefined ? expiresAt : alias.expiresAt,
     })
     await alias.save()
     await auditFromContext(ctx, 'alias.update', { type: 'alias', id: alias.id })

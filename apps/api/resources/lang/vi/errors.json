@@ -79,6 +79,7 @@
   "routing_regex_invalid": "Biểu thức chính quy không hợp lệ.",
   "routing_use_domain_catch_all": "Hãy cấu hình nhận tất cả trên tên miền thay vì dùng quy tắc định tuyến.",
   "schedule_invalid": "Ngày lên lịch không hợp lệ hoặc đã qua.",
+  "alias_expiry_invalid": "Ngày hết hạn không hợp lệ hoặc đã qua.",
   "sender_invalid": "Địa chỉ người gửi không hợp lệ.",
   "sender_not_allowed": "Bạn không được phép gửi dưới tên {address}.",
   "sender_required": "Chọn danh tính người gửi.",

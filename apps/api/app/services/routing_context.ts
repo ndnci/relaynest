@@ -46,6 +46,7 @@ export async function loadRoutingContext(
       mailboxId: a.mailboxId,
       forwardTo: a.forwardTo,
       enabled: a.enabled,
+      expiresAt: a.expiresAt?.toJSDate() ?? null,
     })),
     rules: rules.map((r) => ({
       id: r.id,

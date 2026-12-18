@@ -145,7 +145,16 @@ const OPERATIONS: Op[] = [
   ['patch', '/api/v1/identities/{id}', 'Identities', 'Update an identity', 'identities:write'],
   ['delete', '/api/v1/identities/{id}', 'Identities', 'Delete an identity', 'identities:write'],
   ['get', '/api/v1/aliases', 'Identities', 'List aliases', 'identities:read'],
-  ['post', '/api/v1/aliases', 'Identities', 'Create an alias', 'identities:write'],
+  [
+    'post',
+    '/api/v1/aliases',
+    'Identities',
+    'Create an alias, temporary when it has an expiry',
+    'identities:write',
+    'AliasInput',
+  ],
+  ['patch', '/api/v1/aliases/{id}', 'Identities', 'Update an alias', 'identities:write'],
+  ['delete', '/api/v1/aliases/{id}', 'Identities', 'Delete an alias', 'identities:write'],
   ['get', '/api/v1/routing-rules', 'Mailboxes', 'List routing rules', 'mailboxes:read'],
   ['post', '/api/v1/routing-rules', 'Mailboxes', 'Create a routing rule', 'mailboxes:write'],
   ['get', '/api/v1/mailboxes', 'Mailboxes', 'List mailboxes', 'mailboxes:read'],
@@ -338,6 +347,23 @@ const SCHEMAS = {
       mode: { enum: ['send_receive', 'send_only', 'receive_only', 'disabled'] },
       mailboxId: { type: 'string', format: 'uuid' },
       createMailbox: { type: 'string' },
+    },
+  },
+  AliasInput: {
+    type: 'object',
+    required: ['address'],
+    properties: {
+      address: { type: 'string', format: 'email' },
+      identityId: { type: ['string', 'null'], format: 'uuid' },
+      mailboxId: { type: ['string', 'null'], format: 'uuid' },
+      forwardTo: { type: 'array', items: { type: 'string', format: 'email' }, maxItems: 10 },
+      enabled: { type: 'boolean' },
+      expiresAt: {
+        type: ['string', 'null'],
+        format: 'date-time',
+        description:
+          'A temporary address: it receives nothing from this instant on and is then removed. Must be in the future.',
+      },
     },
   },
   SendEmail: {

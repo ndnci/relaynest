@@ -99,11 +99,14 @@ export class OutboundService {
       const alias = await EmailAlias.query()
         .where({ address, workspaceId: principal.workspaceId, enabled: true })
         .whereNotNull('identity_id')
+        .withScopes((s) => s.notExpired())
         .first()
       if (alias) identity = await EmailIdentity.find(alias.identityId!)
     }
     if (!identity) throw new ApiError('sender_unknown', 422, { address })
-    const aliases = await EmailAlias.query().where({ identityId: identity.id, enabled: true })
+    const aliases = await EmailAlias.query()
+      .where({ identityId: identity.id, enabled: true })
+      .withScopes((s) => s.notExpired())
     if (identity.address !== address && !aliases.some((a) => a.address === address))
       throw new ApiError('sender_not_allowed', 403, { address })
     new PermissionEvaluator(principal).requireSendAs(identity.id)
@@ -578,6 +581,7 @@ export async function forwardInbound(eventId: string, forwardTo: string[], recip
   if (!event.payloadObjectId) return { skipped: true }
   const alias = await EmailAlias.query()
     .where({ workspaceId: event.workspaceId, address: recipient })
+    .withScopes((s) => s.notExpired())
     .first()
   const identity = alias?.identityId ? await EmailIdentity.find(alias.identityId) : null
   if (!alias || !identity || !identity.canSend) return { skipped: true }

@@ -79,6 +79,7 @@
   "routing_regex_invalid": "التعبير النمطي غير صالح.",
   "routing_use_domain_catch_all": "أعدّ التقاط الكل على النطاق بدلًا من قاعدة توجيه.",
   "schedule_invalid": "التاريخ المجدول غير صالح أو في الماضي.",
+  "alias_expiry_invalid": "تاريخ الانتهاء غير صالح أو في الماضي.",
   "sender_invalid": "عنوان المرسل غير صالح.",
   "sender_not_allowed": "غير مسموح لك بالإرسال باسم {address}.",
   "sender_required": "اختر هوية المرسل.",

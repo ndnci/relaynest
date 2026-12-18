@@ -79,6 +79,7 @@
   "routing_regex_invalid": "Ekspresi reguler tidak valid.",
   "routing_use_domain_catch_all": "Konfigurasikan tangkap semua di domain, bukan aturan perutean.",
   "schedule_invalid": "Tanggal terjadwal tidak valid atau sudah lewat.",
+  "alias_expiry_invalid": "Tanggal kedaluwarsa tidak valid atau sudah lewat.",
   "sender_invalid": "Alamat pengirim tidak valid.",
   "sender_not_allowed": "Anda tidak diizinkan mengirim sebagai {address}.",
   "sender_required": "Pilih identitas pengirim.",

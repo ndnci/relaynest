@@ -79,6 +79,7 @@
   "routing_regex_invalid": "Der reguläre Ausdruck ist ungültig.",
   "routing_use_domain_catch_all": "Richten Sie das Catch-all auf der Domain ein statt einer Weiterleitungsregel.",
   "schedule_invalid": "Das geplante Datum ist ungültig oder liegt in der Vergangenheit.",
+  "alias_expiry_invalid": "Das Ablaufdatum ist ungültig oder liegt in der Vergangenheit.",
   "sender_invalid": "Die Absenderadresse ist ungültig.",
   "sender_not_allowed": "Sie dürfen nicht als {address} senden.",
   "sender_required": "Wählen Sie die Absenderidentität.",

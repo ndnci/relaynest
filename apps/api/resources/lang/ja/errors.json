@@ -79,6 +79,7 @@
   "routing_regex_invalid": "正規表現が無効です。",
   "routing_use_domain_catch_all": "ルーティングルールではなく、ドメインでキャッチオールを設定してください。",
   "schedule_invalid": "予約日時が無効か、過去の日時です。",
+  "alias_expiry_invalid": "有効期限が無効か、過去の日時です。",
   "sender_invalid": "送信者アドレスが無効です。",
   "sender_not_allowed": "{address} として送信する権限がありません。",
   "sender_required": "送信者の ID を選んでください。",

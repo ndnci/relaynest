@@ -28,6 +28,7 @@ export default class RelaynestWorker extends BaseCommand {
     const { default: providers } = await import('#services/providers_service')
     const { default: retention } = await import('#services/retention_service')
     const { default: mailboxes } = await import('#services/mailboxes_service')
+    const { default: identities } = await import('#services/identities_service')
     const { default: Domain } = await import('#models/domain')
     const { default: Message } = await import('#models/message')
     const { default: Mailbox } = await import('#models/mailbox')
@@ -101,7 +102,8 @@ export default class RelaynestWorker extends BaseCommand {
                 { messageId: m.id },
                 { jobId: `send-${m.id}-${m.retryCount}-${Date.now()}` }
               )
-            return { events, outbound: stale.length }
+            const expiredAliases = await identities.expireAliases()
+            return { events, outbound: stale.length, expiredAliases }
           }
           case 'dns-check': {
             const pending = await Domain.query()
