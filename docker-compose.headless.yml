@@ -1,0 +1,138 @@
+# Relaynest without the web interface: the API, the worker, PostgreSQL and Redis, for another
+# program that drives Relaynest through its API alone. Start with:
+#   make headless-up      (or: docker compose -f docker-compose.headless.yml up -d --build --wait)
+# The first account and an API token are created at start (RELAYNEST_BOOTSTRAP_*): the token is
+# written to /bootstrap/token in the `bootstrap` volume unless you provide one there yourself.
+# Documentation: apps/docs/deploy/headless.md.
+name: relaynest-headless
+
+x-api-env: &api-env
+  NODE_ENV: production
+  TZ: UTC
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+  APP_URL: http://api:3333
+  # Inbound webhooks are <PUBLIC_URL>/api/webhooks/…: the providers must reach the API there.
+  PUBLIC_URL: ${PUBLIC_URL:-http://localhost:3333}
+  TRUST_PROXY: "true"
+  CORS_ORIGINS: ${CORS_ORIGINS:-}
+  RELAYNEST_MASTER_KEY: ${RELAYNEST_MASTER_KEY:-}
+  RELAYNEST_PREVIOUS_MASTER_KEYS: ${RELAYNEST_PREVIOUS_MASTER_KEYS:-}
+  APP_KEY: ${APP_KEY:-}
+  INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:-}
+  DB_HOST: postgres
+  DB_PORT: 5432
+  DB_USER: ${POSTGRES_USER:-relaynest}
+  DB_PASSWORD: ${POSTGRES_PASSWORD:-relaynest}
+  DB_DATABASE: ${POSTGRES_DB:-relaynest}
+  REDIS_HOST: redis
+  REDIS_PORT: 6379
+  REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+  SESSION_DRIVER: redis
+  LIMITER_STORE: redis
+  STORAGE_LOCAL_DIR: /data/storage
+  ALLOW_PRIVATE_NETWORK_TARGETS: ${ALLOW_PRIVATE_NETWORK_TARGETS:-false}
+  SSRF_ALLOWED_HOSTS: ${SSRF_ALLOWED_HOSTS:-}
+  MAX_MESSAGE_BYTES: ${MAX_MESSAGE_BYTES:-26214400}
+  SIGNUP_MODE: closed
+  DNS_RESOLVERS: ${DNS_RESOLVERS:-1.1.1.1,8.8.8.8}
+
+x-api-image: &api-image ${RELAYNEST_API_IMAGE:-${RELAYNEST_IMAGE_REGISTRY:-ghcr.io/ndnci}/relaynest-api:${RELAYNEST_VERSION:-latest}}
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-relaynest}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-relaynest}
+      POSTGRES_DB: ${POSTGRES_DB:-relaynest}
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [internal]
+
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [internal]
+
+  # One-shot: generates the master encryption key, app key and internal token (never overwritten),
+  # and prepares the bootstrap folder for the unprivileged user of the API.
+  secrets:
+    build: { context: ., target: api }
+    image: *api-image
+    command:
+      - sh
+      - -c
+      - node ace.js relaynest:secrets && chown 1000:1000 /bootstrap && chmod 700 /bootstrap
+    user: root
+    restart: "no"
+    volumes:
+      - secrets:/secrets
+      - bootstrap:/bootstrap
+    networks: [internal]
+
+  api:
+    build: { context: ., target: api }
+    image: *api-image
+    restart: unless-stopped
+    environment:
+      <<: *api-env
+      RUN_MIGRATIONS: "true"
+      RELAYNEST_BOOTSTRAP_EMAIL: ${RELAYNEST_BOOTSTRAP_EMAIL:-owner@relaynest.localhost}
+      RELAYNEST_BOOTSTRAP_WORKSPACE: ${RELAYNEST_BOOTSTRAP_WORKSPACE:-Default}
+      RELAYNEST_BOOTSTRAP_PASSWORD_FILE: /bootstrap/password
+      RELAYNEST_BOOTSTRAP_TOKEN_FILE: /bootstrap/token
+    ports:
+      - "127.0.0.1:${HEADLESS_API_PORT:-3333}:3333"
+    volumes:
+      - storage-data:/data/storage
+      - secrets:/secrets:ro
+      - bootstrap:/bootstrap
+    depends_on:
+      secrets: { condition: service_completed_successfully }
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    networks: [internal]
+
+  worker:
+    build: { context: ., target: api }
+    image: *api-image
+    restart: unless-stopped
+    command: ["node", "ace.js", "relaynest:worker"]
+    environment: *api-env
+    volumes:
+      - storage-data:/data/storage
+      - secrets:/secrets:ro
+    healthcheck:
+      test: ["CMD", "node", "-e", "const s=require('fs').statSync('/tmp/relaynest-worker-heartbeat');process.exit(Date.now()-s.mtimeMs<60000?0:1)"]
+      interval: 20s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+    depends_on:
+      api: { condition: service_healthy }
+    networks: [internal]
+
+volumes:
+  postgres-data:
+  redis-data:
+  storage-data:
+  secrets:
+  bootstrap:
+
+networks:
+  # PostgreSQL and Redis publish no ports; only the API listens, on the loopback interface.
+  internal:

@@ -51,6 +51,7 @@ docker build --target all-in-one -t relaynest .   # or: make aio-up
 | `docker-compose.yml` | Complete stack, built from source: `docker compose up --build` |
 | `docker-compose.override.yml` | Merged automatically for local use: Mailpit, a Caddy proxy serving `relaynest.localhost`, `mcp.relaynest.localhost` and `mail.relaynest.localhost`, PostgreSQL/Redis bound to `127.0.0.1`, private provider endpoints allowed |
 | `docker-compose.prod.yml` | Production from published GHCR images: `docker compose -f docker-compose.prod.yml up -d` |
+| `docker-compose.headless.yml` | The API, the worker, PostgreSQL and Redis, without the web interface, for a program that drives Relaynest through its API: `make headless-up` ([Without the web interface](./headless)) |
 | `deploy/coolify/docker-compose.yml` | Coolify resource with generated passwords and domains |
 
 ## Services (separate images)

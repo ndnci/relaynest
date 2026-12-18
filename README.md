@@ -145,6 +145,15 @@ docker compose -f docker-compose.prod.yml up -d
 [`deploy/coolify/docker-compose.yml`](deploy/coolify/docker-compose.yml) — Coolify generates the
 database password and HTTPS domains. Details in [Production deployment](https://ndnci.github.io/relaynest/deploy/production).
 
+### Without the web interface
+
+For a program that drives Relaynest through its API alone, `make headless-up`
+(`docker-compose.headless.yml`) starts only the API, the worker, PostgreSQL and Redis. The first
+account and an API token are created at start, from files, without the web interface
+(`node ace.js relaynest:bootstrap`). Measured memory: about 300 MiB at rest and 580 MiB at the
+peak of a small load (252 API calls and 50 messages sent in 3.5 seconds); details in
+[Without the web interface](https://ndnci.github.io/relaynest/deploy/headless).
+
 ## Documentation
 
 The full documentation lives at **<https://ndnci.github.io/relaynest/>** (sources in [`apps/docs`](apps/docs), run `make docs`

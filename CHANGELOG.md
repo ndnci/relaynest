@@ -6,6 +6,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- Relaynest runs without its web interface: `docker-compose.headless.yml` (`make headless-up`)
+  starts the API, the worker, PostgreSQL and Redis only, for a program that drives Relaynest
+  through its API. Its memory at rest and under a small load is measured in the documentation.
+- `node ace relaynest:bootstrap` creates the first account and accepts an API token without the
+  web interface, from files or from generated values written to files readable by their owner
+  only. The images run it after the migrations when `RELAYNEST_BOOTSTRAP_EMAIL` is set. Running it
+  again changes nothing.
+- Temporary addresses: an alias can have an expiry (`expiresAt`). From that instant it receives
+  nothing, even through a routing rule or the catch-all, and cannot be used as a sender; the worker
+  then removes it and records `alias.expire` in the audit log.
+
 ### Changed
 - The screenshots of the README and the documentation are taken in English by GitHub Actions,
   from a fresh instance filled with fictional data, whenever the web application changes. They
