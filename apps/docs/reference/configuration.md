@@ -31,6 +31,10 @@ worker read the variables below; the web, MCP and SMTP gateway containers have t
 | `DNS_RESOLVERS` | `1.1.1.1,8.8.8.8` | Public resolvers for diagnostics. |
 | `LOG_LEVEL` | `info` | `fatal`…`trace`. Secrets, tokens and message bodies are redacted. |
 | `RUN_MIGRATIONS` | `true` (api) | Run database migrations on container start. |
+| `RELAYNEST_BOOTSTRAP_EMAIL` | None (`owner@relaynest.localhost` in `docker-compose.headless.yml`) | When set, the API container creates the first account with this email after the migrations, without the web interface ([Without the web interface](../deploy/headless)). Nothing changes when it exists already. |
+| `RELAYNEST_BOOTSTRAP_PASSWORD_FILE` | None (`/bootstrap/password`) | File holding that account's password (12 characters or more). When the file is absent, a generated password is written there, readable by its owner only. An existing password is never rewritten. |
+| `RELAYNEST_BOOTSTRAP_TOKEN_FILE` | None (`/bootstrap/token`) | File holding an API token (`rn_` followed by 10 and 40 letters or digits, separated by `_`) to accept for that account, with every scope. When the file is absent or empty, a generated token is written there. |
+| `RELAYNEST_BOOTSTRAP_WORKSPACE` | `Default` | Name of the workspace created with the first account. |
 
 ## Web
 

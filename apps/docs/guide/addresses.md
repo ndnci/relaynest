@@ -38,6 +38,14 @@ An alias is an extra address that delivers to one or more destinations:
 - a **mailbox**,
 - up to ten **external addresses** to forward to.
 
+### Temporary addresses
+
+An alias can have an expiry (`expiresAt` in the [API](../reference/api), or the `create_alias` MCP
+tool). It works like any alias until then. From the instant it expires it receives nothing, even
+when a routing rule or the catch-all would match, and it can no longer be used as a sender. The
+worker removes it within the next minute and records `alias.expire` in the audit log. Use one for a
+sign-up or a purchase whose address should stop working afterwards.
+
 ## How incoming mail is routed
 
 For each recipient of an incoming message, Relaynest checks in this order and stops at the first
