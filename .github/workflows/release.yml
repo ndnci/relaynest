@@ -5,10 +5,25 @@ name: Publish images
 #   ghcr.io/<owner>/relaynest-api, relaynest-web, relaynest-mcp, relaynest-smtp-gateway
 # Tags: `edge` for main, `x.y.z`, `x.y`, `x` and `latest` for version tags (v1.2.3), `sha-<short>`.
 # Version tags also create the GitHub release from the matching CHANGELOG section.
+#
+# A push to main that changes only text, documentation, screenshot, spelling or funding files
+# publishes nothing: no file of the images changed, `edge` stays what it is. The list is the one
+# of ci.yml (`paths-ignore` and the `changes` job): keep the three the same. GitHub does not
+# evaluate path filters for pushes of tags, so a version tag always publishes its images and
+# its release, whatever its commit changed. `workflow_dispatch` publishes `edge` by hand.
 on:
   push:
     branches: [main]
     tags: ["v*.*.*"]
+    paths-ignore:
+      - '**.md'
+      - 'apps/docs/**'
+      - 'scripts/screenshots/**'
+      - '.github/workflows/docs.yml'
+      - '.github/workflows/screenshots*.yml'
+      - '.github/FUNDING.yml'
+      - '.cspell/**'
+      - 'cspell.json'
   workflow_dispatch:
 
 permissions:
