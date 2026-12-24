@@ -46,6 +46,20 @@ once its **CI ok** check passes. History keeps one squash commit per pull reques
 5. If a check fails, fix it with new commits on the same branch. Never bypass the checks.
 6. Finish every task by giving the pull request's link.
 
+### What a change starts
+
+Text starts no build. A pull request that changes only Markdown files, the documentation site
+(`apps/docs/`), the screenshot scripts and their workflows, the spelling dictionaries
+(`cspell.json`, `.cspell/`) or `.github/FUNDING.yml` runs **Spelling**, the documentation build
+when `apps/docs/` changes, and **CI ok**: the build, the tests and the end-to-end jobs are
+skipped. Its merge starts neither CI nor the publication of the `edge` images on `main`. Any
+other file runs everything, and a version tag always publishes its images and its release.
+
+The list of what is not code is written three times, and the three stay the same:
+`paths-ignore` and the `changes` job in `.github/workflows/ci.yml`, `paths-ignore` in
+`.github/workflows/release.yml`. A file that a build or a test reads is code, whatever its
+extension: never add one to the list.
+
 Pull requests from other contributors are reviewed and merged by the maintainer by hand.
 Pushing anything other than a work branch (`main`, tags, releases, packages) still needs an
 explicit request. Dependabot pull requests merge by themselves once the required checks
