@@ -11,10 +11,10 @@
     "preview": "vitepress preview"
   },
   "devDependencies": {
-    "@tabler/icons": "^3.58.0",
-    "@tabler/icons-vue": "^3.58.0",
+    "@tabler/icons": "^3.60.0",
+    "@tabler/icons-vue": "^3.60.0",
     "simple-icons": "^16.41.0",
     "vitepress": "^1.6.4",
-    "vue": "^3.5.47"
+    "vue": "^3.5.48"
   }
 }

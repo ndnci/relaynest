@@ -16,7 +16,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.32.0",
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "@relaynest/agent-tools": "workspace:*",
     "@relaynest/shared": "workspace:*",
     "zod": "^4.3.0"
