@@ -81,8 +81,8 @@ importers:
         specifier: ^3.7.2
         version: 3.7.2
       nodemailer:
-        specifier: ^10.6.8
-        version: 10.6.8
+        specifier: ^11.4.1
+        version: 11.4.1
       pg:
         specifier: ^8.23.0
         version: 8.23.1
@@ -219,8 +219,8 @@ importers:
         specifier: ^10.17.0
         version: 10.17.0(jiti@2.7.0)
       nodemailer:
-        specifier: ^10.6.8
-        version: 10.6.8
+        specifier: ^11.4.1
+        version: 11.4.1
       typescript:
         specifier: ~6.0.3
         version: 6.0.3
@@ -340,8 +340,8 @@ importers:
         specifier: ^8.0.0
         version: 8.0.2
       nodemailer:
-        specifier: ^10.6.8
-        version: 10.6.8
+        specifier: ^11.4.1
+        version: 11.4.1
       typescript:
         specifier: ~6.0.3
         version: 6.0.3
@@ -395,8 +395,8 @@ importers:
         specifier: ^3.15.15
         version: 3.15.15
       nodemailer:
-        specifier: ^10.6.8
-        version: 10.6.8
+        specifier: ^11.4.1
+        version: 11.4.1
       sanitize-html:
         specifier: ^2.19.0
         version: 2.19.0
@@ -493,8 +493,8 @@ importers:
         specifier: ^2.15.2
         version: 2.15.2
       nodemailer:
-        specifier: ^10.6.8
-        version: 10.6.8
+        specifier: ^11.4.1
+        version: 11.4.1
       zod:
         specifier: ^4.3.0
         version: 4.6.7
@@ -5623,10 +5623,6 @@ packages:
   node-releases@2.0.66:
     resolution: {integrity: sha512-uSMWN9/XtWzxaE0d9ZNHe00Hda6028AXH3WRjTsK71neiPCSeL5nGSD9MXTQX/6Qx0k7Op1AyyinmIUw9fBzrg==}
     engines: {node: '>=18'}
-
-  nodemailer@10.6.8:
-    resolution: {integrity: sha512-Z4WeCSM29G73P3h4ootS2M78AmFIqj5Th4mPT4oiJCZQr+UARQjS41qrqVGvdnt6roD341TXliqT0tuqD1Gg1A==}
-    engines: {node: '>=20.0.0'}
 
   nodemailer@11.4.0:
     resolution: {integrity: sha512-QBKGdTjfrPZQaqVYiq8fORsH4/kDb3gSoYtARkD0RPTP51OXm1eZdWW1lBapbTpHWq5vQrrL7vj60O3fYZzUSw==}
@@ -12338,8 +12334,6 @@ snapshots:
   node-gyp-build@4.8.4: {}
 
   node-releases@2.0.66: {}
-
-  nodemailer@10.6.8: {}
 
   nodemailer@11.4.0: {}
 
